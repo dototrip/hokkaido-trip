@@ -291,6 +291,14 @@
       .fc-date { font-weight: 800; font-size: 14.5px; min-width: 96px; font-variant-numeric: tabular-nums; }
       .fc-main { font-weight: 800; font-size: 16.5px; }
       .fc-sub { font-size: 13px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+
+      /* 阿寒の積雪（ここ2週間）: 折れ線グラフ（インラインSVG） */
+      .snow-chart { display: block; width: 100%; height: auto; margin-top: 4px; }
+      .snow-grid { stroke: var(--line); stroke-width: 1; }
+      .snow-axis { font-size: 10.5px; fill: var(--ink-2); font-variant-numeric: tabular-nums; }
+      .snow-line { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+      .snow-dot { fill: var(--accent); }
+      .snow-latest { font-size: 12.5px; font-weight: 800; fill: var(--accent); font-variant-numeric: tabular-nums; }
       @media (max-width: 560px) {
         .live-stack { gap: 10px; }
         .live-card { padding: 13px 14px; }
@@ -1066,6 +1074,10 @@
 <div class="live-actions"><span class="live-refresh-status" id="liveRefreshStatus" aria-live="polite"></span><button type="button" class="live-refresh-btn" id="liveRefreshBtn">↻ 更新</button></div>
 <div class="live-stack">
 <div class="card live-card">
+<div class="label">阿寒の積雪（ここ2週間）</div>
+<div id="snowChart"></div>
+</div>
+<div class="card live-card">
 <div class="live-cols">
 <div class="live-place">
 <div class="label">阿寒の天気</div>
@@ -1106,23 +1118,22 @@
 </div>
 </div>
 <h2 id="news">道東ニュース</h2>
-<div class="live-actions"><span class="live-updated" id="newsUpdated">2026年12月7日 19:00更新</span></div>
 <div id="newsList"><div class="card news-box"><ul class="news-list is-collapsed" id="newsListUl">
-<li class="news-item"><a href="https://news.google.com/rss/articles/CBMif0FVX3lxTE0tTVF3enFFeE1PUzVmbzlZYXVIRkp5ZV9lU0tvOTRjeE15ZUY3OUpaWFMwLWlmY3Y0bENsZHcxVmwzNmtCSVRkM05XNzd0alFabklReFF2bWpBek5oSm1VSUl2aldsSVBqOS1sY2VYMDVJa3FYbFVvRXpJSWNLNm8?oc=5" target="_blank" rel="noopener">阿寒湖のマリモ８６個 冬ごもり 展示観察…</a><span class="news-meta">12/4</span></li>
-<li class="news-item"><a href="https://news.google.com/rss/articles/CBMijwFBVV95cUxQSG5JYkUyQU1XZUp6QVRsVTRBbXowZjNRcFd4MEZ6SGo1Ylh4dC1jcGdYajIwTjBoRmowNnAtZ1MtblFWQ3M5QlZET1k4Q2FocUROOFJlRUdaRkpOd3RzelhDUDItbUlUSnBidzQ1aC1HM2xmYjdCMHQ5ZjFhSlgxSGZ0M0lDTGxLVHJ2VHlVUQ?oc=5" target="_blank" rel="noopener">網走の四季をアロマで発信 東京農大生が4…</a><span class="news-meta">12/2</span></li>
-<li class="news-item"><a href="https://news.google.com/rss/articles/CBMiYkFVX3lxTE9ERnpNUDRSd2RfM2RzQ21UT20wbWg3aWVTc19Pa1djS0lNekRxTnpsUzVLUkFseWVaeTd6UFNydEJrYmhOSVFLYmlMd25LOE1STVJFd1JNVUkwOFV1cDBlR2VR?oc=5" target="_blank" rel="noopener">釧路湿原国立公園 夢ヶ丘展望台手前の階段…</a><span class="news-meta">12/7</span></li>
-<li class="news-item"><a href="https://news.google.com/rss/articles/CBMif0FVX3lxTFBDRmhmQ3BSZFFUbGtfZXd0Z0pyUTZuOTRIN0U5ajRObE12MTJ0bUZCeDBHODhXdGk5dG5naTFPUjdTOWIyUDhBbHNON0VkdXhZYTNsV0h4T2lmamtCWWtFOHRqa0w3aGx6cTFHbTFmSTh3V3lucjhFcEV1UVVyRzQ?oc=5" target="_blank" rel="noopener">トナカイ大きく迫力 北海道の釧路市動物園…</a><span class="news-meta">12/7</span></li>
-<li class="news-item"><a href="https://news.google.com/rss/articles/CBMiU0FVX3lxTE42M1RWNGZwU01UUVZ5WXIyTXVIbUtycGxDSmNZVzdVRTRiOG80SkJQLTB5S2hQSGlUM1pqSi1ZMzdhbHB2OVNqQ3NqUmhhWEtJV0s0?oc=5" target="_blank" rel="noopener">トナカイ大きく迫力 釧路市動物園でＸマス…</a><span class="news-meta">12/7</span></li>
-<li class="news-item"><a href="https://news.google.com/rss/articles/CBMiakFVX3lxTE91YlFra21QZk1fekV1c1ZFNTRCYWF0R0Q5dXhBY0w0ZVZtMWt5SF92RV9tMUpGcG9lLXJGaWJZT1BWQ0dzc21Hb3hyOWtUS3Q2eXVSQnA3dFFZeE5GdGN2QjlpLS1JMGRKSnc?oc=5" target="_blank" rel="noopener">＜画像12 / 13＞釧路湿原と夕日の絶…</a><span class="news-meta">12/6</span></li>
-<li class="news-item"><a href="https://news.google.com/rss/articles/CBMif0FVX3lxTE8xN0JHOHJkd0lOaUxrWmt0RzA3b2pJbk5rREZGY0UwUVJMeVRsZzNYQ01BbzlUYXctTXdXZHlMOWhiUzRRUXAyeVZwR0NzUDhDUmlIc0lxYTZreklZamhiZ29heW5WdEJqcTU5WHFGbnUwc0dXaWprVnJFNGVOVXM?oc=5" target="_blank" rel="noopener">熊本地震で被災して“一人ボール遊び”を覚…</a><span class="news-meta">12/6</span></li>
-<li class="news-item"><a href="https://news.google.com/rss/articles/CBMiWkFVX3lxTE42QThuUVE2ZDhGY1FKeW1MUjUzSUZSTzM2d2ZQcXl3anEwUlFuZVR6VFVUa1hRUlc1Qnd3RmEzaTM3cldkNzVYMjdLLXNBM2drRURPV0hmSUNPZw?oc=5" target="_blank" rel="noopener">網走・濤沸湖のカキ初出荷 雑味なくクリー…</a><span class="news-meta">12/5</span></li>
-<li class="news-item"><a href="https://news.google.com/rss/articles/CBMiX0FVX3lxTE1wY3R0Y29oZVhHUDFDbWRocklzZ3VmbVpndTJWR19GUmhHOGNqNmhjV2F1N0lGUzNzS2tWcEtmdmRCUmcwdUlDUDU5LXF6RWJYUThmVEc3azh6SXI0Umxn?oc=5" target="_blank" rel="noopener">北海道の観光列車おめみえ！札幌～網走間 …</a><span class="news-meta">12/5</span></li>
-<li class="news-item"><a href="https://news.google.com/rss/articles/CBMiggFBVV95cUxNbjRXQXZ4SG1WTFdlOXN1UF82WDY2X0k1TGRwdS1jbUZTeHp2dDczb0JvVzJUVXFWUDUyeF94V3YzYjZ2Y2xtLUYzdVJsakxDMzRVRnhuR0hKVlVGWERwY001VjhmNTI0Q0YwSzRROTBPbmxPWHRQRnRydjREb1RPLVBR0gGCAUFVX3lxTE1uNFdBdnhIbVZMV2U5c3VQXzZYNjZfSTVMZHB1LWNtRlN4enZ0NzNvQm9XMlRVcVZQNTJ4X3hXdjNiNnZjbG0tRjN1UmxqTEMzNFVGeG5HSEpWVUZYRHBjTTVWOGY1MjRDRjBLNFE5ME9ubE9YdFBGdHJ2NERvVE8tUFE?oc=5" target="_blank" rel="noopener">【写真6枚】オホーツク海側中心に降雪 女…</a><span class="news-meta">12/4</span></li>
-<li class="news-item"><a href="https://news.google.com/rss/articles/CBMiWkFVX3lxTFBpYi1fRXhhWWhiRTdVZDVldDRZT2VNWFBPWnZSUFBhRktGWlVqV1BfbFZEZVNSUkYxQ1dNS2hfc3BUamx0WW1PUkxudkNBQzlmcUtiZmthb3AyUQ?oc=5" target="_blank" rel="noopener">「阿寒湖のマリモ」湖底で冬ごもり 4日間…</a><span class="news-meta">12/4</span></li>
-<li class="news-item"><a href="https://news.google.com/rss/articles/CBMiP0FVX3lxTE55Q3hLREFJZ1JTLWVqWWFjSk9RLTVaakJRa29ONkZpQkZsdUJ6cW1weVNaNWJFdGFSRFZHbnk5cw?oc=5" target="_blank" rel="noopener">道東 道路の気象影響リスク予測・天気予報</a><span class="news-meta">12/2</span></li>
-<li class="news-item"><a href="https://news.google.com/rss/articles/CBMiYEFVX3lxTE0yZUc5SUU1alJoVjBjY1ZDTlh5d0pxNUV1cGxobFlkbGtVV2g2QUl3RjVNVHZBM1pLVnNkMGs2TjhiRDBGZmNsTXZBVjhuYURhR3lMTGtwdTFscmNMcXJfeg?oc=5" target="_blank" rel="noopener">釧路(道東)の過去の天気(実況天気・20…</a><span class="news-meta">12/7</span></li>
-<li class="news-item"><a href="https://news.google.com/rss/articles/CBMiTkFVX3lxTE9oSEJXQ2MxeTd2Qnp6Y0k5T2E0dDBxVUJHY0x5a0x5TDVHX01USEE4aUVTX295eUI2eDFfMFhQOGZ6TnZqN0gtdGxRNXBNdw?oc=5" target="_blank" rel="noopener">＜網走鉄道＞ 函館・女満別から移設した車…</a><span class="news-meta">12/7</span></li>
-<li class="news-item"><a href="https://news.google.com/rss/articles/CBMiYEFVX3lxTE9vSm5zbWFuWWpUT3Q4RUF0YnB0WUlEWm5FMG1sV3VFS080cVUtMFRSNFlUOTl0cFZOSzFVbS1ZNTRKTUVZblVwTm9sMElVdTVFWUVqRzFpckFnY29pYmhOUQ?oc=5" target="_blank" rel="noopener">網走(道東)の過去の天気(実況天気・20…</a><span class="news-meta">12/3</span></li>
+<li class="news-item"><a>濤沸湖産マガキ初出荷、冬の味覚</a></li>
+<li class="news-item"><a>釧路市動物園でクリスマスイベント</a></li>
+<li class="news-item"><a>別保公園でイルミ点灯、白銀彩る</a></li>
+<li class="news-item"><a>道東の空港でウェルカムミルク</a></li>
+<li class="news-item"><a>雌阿寒岳、警戒レベル1に</a></li>
+<li class="news-item"><a>タンチョウ飛来数を確認、鶴居村</a></li>
+<li class="news-item"><a>豪華観光列車「赤い星」札幌～網走</a></li>
+<li class="news-item"><a>女満別で33センチの雪</a></li>
+<li class="news-item"><a>道東の旅の組み方、プロが指南</a></li>
+<li class="news-item"><a>釧路のシシャモ水揚げ100トン超</a></li>
+<li class="news-item"><a>アウトドアガイド「プロガイド釧路」設立</a></li>
+<li class="news-item"><a>阿寒湖のマリモ86個が冬ごもり</a></li>
+<li class="news-item"><a>釧路のスゴすぎる朝活事情</a></li>
+<li class="news-item"><a>釧路駅前が劇的変化、ホテルラッシュ</a></li>
+<li class="news-item"><a>網走の四季をアロマで発信</a></li>
 </ul><div class="news-more-wrap"><button type="button" class="news-more" id="newsMoreBtn" aria-expanded="false" aria-controls="newsListUl"><span id="newsMoreLabel">もっと見る</span><span class="news-more-arrow" aria-hidden="true">▼</span></button></div></div></div>
 <p class="update-note">「道東／釧路／阿寒／知床／網走／女満別」で検索し、天気・雪・道路・交通・イベントなど旅に使えそうな記事を優先表示しています。</p>
 
@@ -2421,6 +2432,133 @@
           wireRefreshButton();
           refreshLive();
         }
+      })();
+    </script>
+    <script>
+      /* 阿寒の積雪（ここ2週間）: 阿寒湖畔アメダス（地点番号19076）の積雪深の推移を折れ線グラフで描く。
+         まず埋め込み済みの実測値で描き、ページを開いた時点で直近14日分を日ごとに取得して差し替える。
+         取得に失敗した日は埋め込み値をそのまま使う。日付範囲は開いた日を基準に直近14日へずらす */
+      (function () {
+        var EMBEDDED = {
+          '2026-11-25': 0, '2026-11-26': 0, '2026-11-27': 0, '2026-11-28': 0,
+          '2026-11-29': 0, '2026-11-30': 0, '2026-12-01': 0, '2026-12-02': 0,
+          '2026-12-03': 16, '2026-12-04': 17, '2026-12-05': 18, '2026-12-06': 15,
+          '2026-12-07': 14, '2026-12-08': 17
+        };
+
+        function pad(n) { return ('0' + n).slice(-2); }
+        function keyOf(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+        function stampOf(d) { return '' + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()); }
+
+        function last14Days() {
+          var days = [];
+          var now = new Date();
+          for (var i = 13; i >= 0; i--) {
+            days.push(new Date(now.getFullYear(), now.getMonth(), now.getDate() - i));
+          }
+          return days;
+        }
+
+        function render(days, values) {
+          var el = document.getElementById('snowChart');
+          if (!el) { return; }
+          var W = 600, H = 178;
+          var L = 32, R = 14, T = 22, B = 24;
+          var pw = W - L - R, ph = H - T - B;
+          var maxV = 0, i, v;
+          for (i = 0; i < values.length; i++) {
+            v = values[i];
+            if (typeof v === 'number' && v > maxV) { maxV = v; }
+          }
+          var yMax = Math.max(20, Math.ceil(maxV / 10) * 10);
+          function x(i) { return L + (pw * i) / (values.length - 1); }
+          function y(v) { return T + ph - (v / yMax) * ph; }
+          var s = '';
+          var grids = [0, yMax / 2, yMax];
+          for (i = 0; i < grids.length; i++) {
+            var g = grids[i], gy = y(g);
+            s += '<line class="snow-grid" x1="' + L + '" y1="' + gy.toFixed(1) + '" x2="' + (W - R) + '" y2="' + gy.toFixed(1) + '"/>';
+            s += '<text class="snow-axis" x="' + (L - 5) + '" y="' + (gy + 3.5).toFixed(1) + '" text-anchor="end">' + (g === yMax ? g + 'cm' : g) + '</text>';
+          }
+          var path = '', inSeg = false;
+          for (i = 0; i < values.length; i++) {
+            v = values[i];
+            if (typeof v !== 'number') { inSeg = false; continue; }
+            path += (inSeg ? ' L' : ' M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1);
+            inSeg = true;
+          }
+          if (path) { s += '<path class="snow-line" d="' + path + '"/>'; }
+          var lastIdx = -1;
+          for (i = 0; i < values.length; i++) {
+            if (typeof values[i] === 'number') { lastIdx = i; }
+          }
+          for (i = 0; i < values.length; i++) {
+            if (i % 2 === 0 || i === values.length - 1) {
+              s += '<text class="snow-axis" x="' + x(i).toFixed(1) + '" y="' + (H - 6) + '" text-anchor="middle">' + (days[i].getMonth() + 1) + '/' + days[i].getDate() + '</text>';
+            }
+            if (typeof values[i] === 'number') {
+              s += '<circle class="snow-dot" cx="' + x(i).toFixed(1) + '" cy="' + y(values[i]).toFixed(1) + '" r="3"/>';
+            }
+          }
+          if (lastIdx >= 0) {
+            var lv = values[lastIdx];
+            var anchor = lastIdx === values.length - 1 ? 'end' : 'middle';
+            s += '<text class="snow-latest" x="' + x(lastIdx).toFixed(1) + '" y="' + (y(lv) - 9).toFixed(1) + '" text-anchor="' + anchor + '">' + lv + 'cm</text>';
+          }
+          el.innerHTML = '<svg class="snow-chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="阿寒の積雪の推移グラフ">' + s + '</svg>';
+        }
+
+        /* 1日分のJSONから、最後に現れる snow 値（cm）を返す。無ければ null */
+        function lastSnowInDay(data) {
+          if (!data) { return null; }
+          var keys = Object.keys(data).sort();
+          var found = null;
+          for (var i = 0; i < keys.length; i++) {
+            var rec = data[keys[i]];
+            if (rec && rec.snow && typeof rec.snow[0] === 'number') { found = rec.snow[0]; }
+          }
+          return found;
+        }
+
+        /* 1日分の積雪を取得する。当日分は _21 がまだ無い場合があるので _18 以降を順に遡る */
+        function fetchDay(date, isToday) {
+          var suffixes = isToday ? ['21', '18', '15', '12', '09', '06', '03', '00'] : ['21'];
+          var stamp = stampOf(date);
+          function attempt(idx) {
+            if (idx >= suffixes.length) { return Promise.resolve(null); }
+            return fetch('https://www.jma.go.jp/bosai/amedas/data/point/19076/' + stamp + '_' + suffixes[idx] + '.json')
+              .then(function (r) {
+                if (!r.ok) { throw new Error('http ' + r.status); }
+                return r.json();
+              })
+              .then(function (data) {
+                var v = lastSnowInDay(data);
+                return v === null ? attempt(idx + 1) : v;
+              })
+              .catch(function () { return attempt(idx + 1); });
+          }
+          return attempt(0);
+        }
+
+        var days = last14Days();
+        var values = [];
+        var i;
+        for (i = 0; i < days.length; i++) {
+          var k = keyOf(days[i]);
+          values.push(Object.prototype.hasOwnProperty.call(EMBEDDED, k) ? EMBEDDED[k] : null);
+        }
+        render(days, values);
+
+        var todayKey = keyOf(new Date());
+        var jobs = [];
+        for (i = 0; i < days.length; i++) {
+          (function (idx) {
+            jobs.push(fetchDay(days[idx], keyOf(days[idx]) === todayKey).then(function (v) {
+              if (typeof v === 'number') { values[idx] = v; }
+            }));
+          })(i);
+        }
+        Promise.all(jobs).then(function () { render(days, values); });
       })();
     </script>
   </body>
