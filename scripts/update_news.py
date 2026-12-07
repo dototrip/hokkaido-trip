@@ -137,10 +137,17 @@ def main(path='index.html'):
     now = datetime.now(JST)
     stamp = f'{now.year}年{now.month}月{now.day}日 {now.hour}:{now.minute:02d}更新'
     pat2 = re.compile(r'(<span class="live-updated" id="newsUpdated">).*?(</span>)', re.S)
-    if not pat2.search(s):
-        print('更新日時の置換対象が見つかりません', file=sys.stderr)
-        return 1
-    s = pat2.sub(lambda m: m.group(1) + stamp + m.group(2), s, count=1)
+    if pat2.search(s):
+        s = pat2.sub(lambda m: m.group(1) + stamp + m.group(2), s, count=1)
+    else:
+        # 更新ボタン削除後の版では日時表示が無いので、見出し直後に挿入する
+        anchor = '<h2 id="news">道東ニュース</h2>'
+        if anchor not in s:
+            print('ニュース見出しが見つかりません', file=sys.stderr)
+            return 1
+        ins = (anchor + '\n<div class="live-actions">'
+               f'<span class="live-updated" id="newsUpdated">{stamp}</span></div>')
+        s = s.replace(anchor, ins, 1)
 
     with open(path, 'w', encoding='utf-8') as f:
         f.write(s)
