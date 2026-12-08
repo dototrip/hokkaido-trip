@@ -1,6 +1,17 @@
 (function () {
   'use strict';
 
+  // 「北のみなさんのつぶやき」の表示シーケンス。
+  // 表示直後は一番新しいツイート1件だけを表示し、5秒ごとに次の
+  // ツイートが一番上から入って既存カードを下へ押し出す。4枚に
+  // 達するまでは下のカードを消さずに増やし（1→2→3→4枚）、
+  // 4枚に達した後は一番下のカードを opacity だけのフェードアウト
+  // （0.6秒）で先に消してから、新しいカードを上からスライド
+  // させて押し出す2段階の巡回を行う。リストの最後まで行ったら
+  // 先頭に戻ってループする。新しいカードのスライドは transform
+  // だけの FLIP で行う。コンテナの高さは最も高い4枚分で常時固定
+  // するので、1枚の間もページがズレない。
+
   var INTERVAL_MS = 5000;
   var FADE_MS = 600;
   var SLIDE_MS = 1000;
@@ -19,7 +30,7 @@
     '#kita-cards{display:flex;flex-direction:column;gap:10px;overflow:hidden}',
     '.kita-card{border:1px solid #dfe4ee;background:#fff;border-radius:14px;padding:12px 14px;box-shadow:0 1px 3px rgba(16,42,67,.06);color:#00418e}',
     '.kita-card:hover{background:#f2f7fd}',
-    '.kita-acct{display:flex;align-items:center;gap:6px;font-weight:700;font-size:.92em;flex:1 1 auto;min-width:0;}',
+    '.kita-acct{display:flex;align-items:center;gap:6px;font-weight:700;font-size:.92em;flex:1 1 auto;min-width:0}',
     '.kita-head{display:flex;justify-content:space-between;align-items:center;gap:8px}',
     '.kita-acct a{color:inherit;text-decoration:none;display:inline-flex;align-items:center;gap:6px}',
     '.kita-acct a:hover{text-decoration:underline}',
@@ -65,54 +76,67 @@
   var busy = false;
 
   function gapPx() {
-    var g = parseFloat(window.getComputedStyle(container).gap);
-    return isFinite(g) && g > 0 ? g : GAP_PX;
+    var gap = window.getComputedStyle(container).columnGap;
+    return gap ? parseFloat(gap) || GAP_PX : GAP_PX;
   }
 
+  // 最も高い4枚分の高さを測り、コンテナの高さを常時固定する。
   function reserveHeight() {
-    if (!items.length || !container.clientWidth) { return; }
-    var probe = document.createElement('div');
-    probe.style.cssText = 'position:absolute;left:-9999px;top:0;visibility:hidden;pointer-events:none;display:flex;flex-direction:column;gap:10px;';
+    var probe = container.cloneNode(false);
+    probe.style.visibility = 'hidden';
+    probe.style.position = 'absolute';
+    probe.style.pointerEvents = 'none';
+    probe.style.height = 'auto';
     probe.style.width = container.clientWidth + 'px';
     document.body.appendChild(probe);
-    var heights = items.map(function (it) {
-      var card = makeCard(it);
+    var heights = [];
+    items.forEach(function (t) {
+      var card = makeCard(t);
       probe.appendChild(card);
-      var h = card.offsetHeight;
-      probe.removeChild(card);
-      return h;
+      heights.push(card.offsetHeight);
     });
     document.body.removeChild(probe);
     heights.sort(function (a, b) { return b - a; });
-    var n = Math.min(VISIBLE, heights.length);
-    var total = 0;
-    for (var i = 0; i < n; i++) { total += heights[i]; }
-    total += gapPx() * Math.max(0, n - 1);
-    container.style.height = total + 'px';
+    var top = heights.slice(0, VISIBLE);
+    var total = top.reduce(function (sum, h) { return sum + h; }, 0);
+    var h = total + gapPx() * (top.length - 1);
+    container.style.height = h + 'px';
   }
 
-  // 次のツイートを一番下に追加する。上から降りてくる演出は
-  // translateY（上方向のオフセットから 0 へ、約1秒）と card-arrive
-  //（薄いネイビー #d8e5f6 から約1.8秒で白へ）で行う。
-  // 既存のカードは動かさず、常に上が新しく下が古い並びを保つ。
-  function appendBottom(next) {
+  // 新しいカードを一番上から入れる。transform だけの FLIP で、
+  // 既存カードを下へ押し出す。入ったカードには薄いネイビーの
+  // 色味が付き、約1.8秒で白に戻る。
+  function prependTop(next) {
     var card = makeCard(next);
     if (reduced) {
-      container.appendChild(card);
+      container.insertBefore(card, container.firstChild);
       busy = false;
       return;
     }
+    var existing = Array.prototype.slice.call(container.children);
     card.style.backgroundColor = TINT_COLOR;
-    container.appendChild(card);
-    card.style.transform = 'translateY(' + (-(card.offsetHeight + gapPx())) + 'px)';
+    container.insertBefore(card, container.firstChild);
+    var shift = card.offsetHeight + gapPx();
+    // FLIP: 既存カードを「入る前の見た目の位置」に留める。
+    existing.forEach(function (el) {
+      el.style.transform = 'translateY(' + (-shift) + 'px)';
+    });
+    // 新しいカードはコンテナの上端の外側から入ってくる。
+    card.style.transform = 'translateY(' + (-shift) + 'px)';
     requestAnimationFrame(function () {
+      existing.forEach(function (el) { el.classList.add('kita-move'); });
       card.classList.add('card-arrive');
       requestAnimationFrame(function () {
+        existing.forEach(function (el) { el.style.transform = 'translateY(0)'; });
         card.style.transform = 'translateY(0)';
         card.style.backgroundColor = '#ffffff';
       });
     });
     window.setTimeout(function () {
+      existing.forEach(function (el) {
+        el.classList.remove('kita-move');
+        el.style.transform = '';
+      });
       card.style.transform = '';
       busy = false;
     }, SLIDE_MS + 50);
@@ -122,57 +146,54 @@
     }, TINT_MS + 50);
   }
 
+  // 4枚に満たない間は下のカードを消さずに増やし、4枚に達した
+  // 後は一番下のカードを先にフェードアウトさせてから新しい
+  // カードを上から入れる2段階の巡回を行う。
   function rotate() {
     if (busy || items.length <= 1) { return; }
     busy = true;
     var next = items[idx];
     idx = (idx + 1) % items.length;
-    // まだ4枚に満たず、未表示のツイートが残っている間は増やすだけ。
-    var growing = container.children.length < VISIBLE && container.children.length < items.length;
-    if (growing) {
-      appendBottom(next);
+    if (container.children.length < VISIBLE && container.children.length < items.length) {
+      prependTop(next);
       return;
     }
-    // 4枚に達したら巡回モード: 一番下をフェードアウトさせ、
-    // 次のツイートを一番下に入れる。最後まで行ったら先頭に戻る。
     var last = container.lastElementChild;
     if (reduced || !last) {
       if (last) { last.remove(); }
-      appendBottom(next);
+      prependTop(next);
       return;
     }
     last.classList.add('kita-fade-out');
     window.setTimeout(function () {
       if (last.parentNode === container) { last.remove(); }
-      appendBottom(next);
+      prependTop(next);
     }, FADE_MS);
   }
 
   fetch('tweets.json')
-    .then(function (r) { return r.json(); })
+    .then(function (res) { return res.json(); })
     .then(function (data) {
-      if (!Array.isArray(data) || !data.length) { return; }
-      items = data.filter(function (t) { return t && t.text && t.acct && t.time; });
+      items = (data.tweets || []).slice().sort(function (a, b) {
+        return new Date(b.date) - new Date(a.date);
+      });
       if (!items.length) { return; }
       if (reduced) {
-        // prefers-reduced-motion 時はアニメーションなしで最初から4枚表示。
-        for (var i = 0; i < VISIBLE && i < items.length; i++) {
-          container.appendChild(makeCard(items[i]));
-        }
-        idx = Math.min(VISIBLE, items.length) % items.length;
-      } else {
-        // 表示直後は一番新しいツイート1件だけ。
-        container.appendChild(makeCard(items[0]));
-        idx = 1 % items.length;
+        // アニメーションなしで最初から4枚表示する。
+        items.slice(0, VISIBLE).forEach(function (t) {
+          container.appendChild(makeCard(t));
+        });
+        idx = VISIBLE % items.length;
+        reserveHeight();
+        window.setInterval(rotate, INTERVAL_MS);
+        return;
       }
-      // コンテナの高さは最も高い4枚分で常時固定し、
-      // 1枚から4枚に増える間もページがずれないようにする。
+      // 表示直後は一番新しいツイート1件だけ。
+      container.appendChild(makeCard(items[0]));
+      idx = 1 % items.length;
       reserveHeight();
       window.addEventListener('resize', reserveHeight);
-      if (document.fonts && document.fonts.ready) {
-        document.fonts.ready.then(function () { reserveHeight(); });
-      }
       window.setInterval(rotate, INTERVAL_MS);
     })
-    .catch(function () {});
+    .catch(function () { /* tweets.json が読めなければ表示なし */ });
 })();
