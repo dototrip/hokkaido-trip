@@ -26,8 +26,8 @@
     '.kita-acct a:hover{text-decoration:underline}',
     '.kita-acct svg{width:14px;height:14px;flex:none}',
     '.kita-text{display:block;margin-top:4px;font-size:.95em;line-height:1.55;color:#55677c}',
-    '.kita-tiflex:none;white-space:nowrap;font-size:.85em;color:#8a97a8}',
-    '.kita-fade-flex:none;white-space:nowrap;6s ease-out forwards}',
+    '.kita-time{flex:none;white-space:nowrap;font-size:.85em;color:#8a97a8}',
+    '.kita-fade-out{animation:kita-fade-out .6s ease-out forwards}',
     '@keyframes kita-fade-out{from{opacity:1}to{opacity:0}}',
     '.kita-move{transition:transform 1s cubic-bezier(.22,1.16,.36,1)}',
     '.card-arrive{background-color:#d8e5f6;transition:transform 1s cubic-bezier(.22,1.16,.36,1),background-color 1.8s ease}',
@@ -47,7 +47,7 @@
     a.rel = 'noopener';
     var acct = document.createElement('span');
     acct.className = 'kita-acct';
-  acct.innerHTML = '@' + String(t.acct || ').replace(/^@+/, '') + ' ' + ICON;
+  acct.innerHTML = '@' + String(t.acct || '').replace(/^@+/, '') + ' ' + ICON;
     var txt = document.createElement('span');
     txt.className = 'kita-text';
     txt.textContent = t.text;
