@@ -14,10 +14,11 @@
     '.kita-acct svg{width:.85em;height:.85em;flex:none}',
     '.kita-text{display:block;margin-top:4px;font-size:.95em;line-height:1.55}',
     '.kita-time{display:block;text-align:right;font-size:.8em;opacity:.75;margin-top:4px}',
-    '.kita-out{opacity:0!important;transition:opacity .5s ease}',
-    '.kita-in{transition:margin-top 1.1s ease-out,opacity 1.1s ease-out}',
-    '.kita-collapse{overflow:hidden;transition:height 1.1s ease-out}',
-    '@media (prefers-reduced-motion: reduce){.kita-out,.kita-in,.kita-collapse{transition:none!important}}'
+    '.kita-flip{transform-origin:bottom;animation:kita-flip .75s ease-in forwards}',
+    '@keyframes kita-flip{0%{transform:perspective(700px) rotateX(0deg);opacity:1}55%{transform:perspective(700px) rotateX(56deg);opacity:1}100%{transform:perspective(700px) rotateX(84deg);opacity:0}}',
+    '.kita-collapse{overflow:hidden;transition:height 1s cubic-bezier(.25,.9,.3,1.18)}',
+    '.kita-in{transition:margin-top 1s cubic-bezier(.25,.9,.3,1.18),opacity 1s ease,background-color 1.8s ease}',
+    '@media (prefers-reduced-motion: reduce){.kita-flip{animation:none!important}.kita-collapse,.kita-in{transition:none!important}}'
   ].join('\n');
   document.head.appendChild(style);
 
@@ -47,9 +48,11 @@
   }
 
   var VISIBLE = 4;
-  var INTERVAL = 4500;
-  var FADE_MS = 500;
-  var SLIDE_MS = 1100;
+  var INTERVAL = 5000;
+  var FLIP_MS = 750;
+  var SLIDE_MS = 1000;
+  var TINT_MS = 1800;
+  var TINT_COLOR = '#d8e5f6';
   var items = [];
   var next = 0;
   var busy = false;
@@ -76,9 +79,11 @@
         busy = false;
         return;
       }
-      // (2) 新しいカードが上からスライドして入るのと同時に、
-      // フェード済みのカードの高さを同じ速さで畳む。
+      // 新しいカードが上からスライドして入るのと同時に、
+      // めくり済みのカードの高さを同じ速さで畳む。
+      // 入場時は薄いネイビーの色味が付き、約1.8秒かけて白に戻る。
       card.classList.add('kita-in');
+      card.style.backgroundColor = TINT_COLOR;
       container.insertBefore(card, container.firstChild);
       var hNew = card.offsetHeight;
       var hOld = last.offsetHeight;
@@ -90,18 +95,22 @@
         requestAnimationFrame(function () {
           card.style.marginTop = '0px';
           card.style.opacity = '1';
+          card.style.backgroundColor = '#ffffff';
           last.style.height = '0px';
         });
       });
       setTimeout(function () {
         last.remove();
-        card.classList.remove('kita-in');
         card.style.marginTop = '';
         card.style.opacity = '';
         // 切り替え完了後にコンテナの高さの固定を解除する
         unlockHeight();
         busy = false;
       }, SLIDE_MS + 50);
+      setTimeout(function () {
+        card.classList.remove('kita-in');
+        card.style.backgroundColor = '';
+      }, TINT_MS + 50);
     }
 
     if (reduced) {
@@ -112,12 +121,12 @@
     }
     // 切り替え開始前にコンテナの高さを測って明示的に固定する
     lockHeight();
-    // (1) 一番下のカードが約0.5秒でフェードアウトする。
-    // この段階では透明にするだけで、高さは畳まない。
-    last.classList.add('kita-out');
+    // 一番下のカードが「めくり」で退場する。底辺を軸に奥へ倒れ込む。
+    // 55%までは不透明のまま 56deg まで回転し、最後に 84deg＋透明になる。
+    last.classList.add('kita-flip');
     setTimeout(function () {
       insertNew();
-    }, FADE_MS);
+    }, FLIP_MS);
   }
 
   fetch('tweets.json')
