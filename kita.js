@@ -8,7 +8,7 @@
   var style = document.createElement('style');
   style.textContent = [
     '#kita-cards{display:flex;flex-direction:column;gap:10px;overflow:hidden}',
-    '.kita-card{display:block;background:#fff;border:1px solid #00418e;color:#00418e;border-radius:10px;padding:10px 12px;text-decoration:none;overflow:hidden}',
+    '.kita-card{display:block;box-sizing:border-box;background:#fff;border:1px solid #00418e;color:#00418e;border-radius:10px;padding:10px 12px;text-decoration:none;overflow:hidden}',
     '.kita-card:hover{background:#f2f7fd}',
     '.kita-acct{display:flex;align-items:center;gap:4px;font-weight:700;font-size:.92em}',
     '.kita-acct svg{width:.85em;height:.85em;flex:none}',
@@ -16,7 +16,8 @@
     '.kita-time{display:block;text-align:right;font-size:.8em;opacity:.75;margin-top:4px}',
     '.kita-out{opacity:0!important;transition:opacity .5s ease}',
     '.kita-in{transition:margin-top 1.1s ease-out,opacity 1.1s ease-out}',
-    '@media (prefers-reduced-motion: reduce){.kita-out,.kita-in{transition:none!important}}'
+    '.kita-collapse{overflow:hidden;transition:height 1.1s ease-out}',
+    '@media (prefers-reduced-motion: reduce){.kita-out,.kita-in,.kita-collapse{transition:none!important}}'
   ].join('\n');
   document.head.appendChild(style);
 
@@ -53,6 +54,14 @@
   var next = 0;
   var busy = false;
 
+  // 切り替え中、コンテナの高さを現在の値で固定し、セクションの高さを一定に保つ
+  function lockHeight() {
+    container.style.height = container.offsetHeight + 'px';
+  }
+  function unlockHeight() {
+    container.style.height = '';
+  }
+
   function rotate() {
     if (busy || !items.length || !container.childElementCount) return;
     busy = true;
@@ -67,35 +76,46 @@
         busy = false;
         return;
       }
-      // (2) 新しいカードが上からスライドして入り、既存を押し出す
+      // (2) 新しいカードが上からスライドして入るのと同時に、
+      // フェード済みのカードの高さを同じ速さで畳む。
       card.classList.add('kita-in');
       container.insertBefore(card, container.firstChild);
-      var h = card.offsetHeight;
-      card.style.marginTop = (-h) + 'px';
+      var hNew = card.offsetHeight;
+      var hOld = last.offsetHeight;
+      card.style.marginTop = (-hNew) + 'px';
       card.style.opacity = '0';
+      last.classList.add('kita-collapse');
+      last.style.height = hOld + 'px';
       requestAnimationFrame(function () {
         requestAnimationFrame(function () {
           card.style.marginTop = '0px';
           card.style.opacity = '1';
+          last.style.height = '0px';
         });
       });
       setTimeout(function () {
+        last.remove();
         card.classList.remove('kita-in');
         card.style.marginTop = '';
         card.style.opacity = '';
+        // 切り替え完了後にコンテナの高さの固定を解除する
+        unlockHeight();
         busy = false;
       }, SLIDE_MS + 50);
     }
 
     if (reduced) {
+      // アニメーションなしで即時入れ替え
       last.remove();
       insertNew();
       return;
     }
-    // (1) 一番下のカードが約0.5秒でフェードアウトして消える
+    // 切り替え開始前にコンテナの高さを測って明示的に固定する
+    lockHeight();
+    // (1) 一番下のカードが約0.5秒でフェードアウトする。
+    // この段階では透明にするだけで、高さは畳まない。
     last.classList.add('kita-out');
     setTimeout(function () {
-      last.remove();
       insertNew();
     }, FADE_MS);
   }
