@@ -47,7 +47,7 @@
     a.rel = 'noopener';
     var acct = document.createElement('span');
     acct.className = 'kita-acct';
-    acct.innerHTML = '@' + t.acct + ' ' + ICON;
+  acct.innerHTML = '@' + String(t.acct || ').replace(/^@+/, '') + ' ' + ICON;
     var txt = document.createElement('span');
     txt.className = 'kita-text';
     txt.textContent = t.text;
