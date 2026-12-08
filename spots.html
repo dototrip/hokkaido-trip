@@ -137,7 +137,19 @@
       .foot .back-btn { padding: 8px 20px 8px 14px; font-size: 15px; }
 
       /* ---------- map（白黒・横幅いっぱい／地図とピンだけ） ---------- */
-      .map-section { margin: 36px -16px 0; }
+      .map-section { margin: 72px -16px 0; position: relative; }
+      .saved-list-btn {
+        position: absolute; right: 10px; bottom: 30px; z-index: 1000;
+        display: inline-flex; align-items: center; gap: 5px;
+        padding: 7px 13px; border-radius: 999px;
+        background: var(--accent); color: #ffffff;
+        font-size: 12.5px; font-weight: 700; line-height: 1.4;
+        text-decoration: none; box-shadow: 0 2px 8px rgba(16, 42, 67, .28);
+        -webkit-tap-highlight-color: transparent;
+      }
+      .saved-list-btn:hover { background: #003370; }
+      .saved-list-btn:active { background: #003370; }
+      .saved-list-btn svg { flex: none; }
       #dototrip-map {
         width: 100%; height: 360px;
         background: var(--surface-2);
@@ -633,6 +645,10 @@
 
       <section class="map-section" aria-label="道東マップ">
         <div id="dototrip-map"></div>
+        <a class="saved-list-btn" href="https://maps.app.goo.gl/ct1QtV93AMyx92Mu6" target="_blank" rel="noopener">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>
+          道東トリップのリストを開く
+        </a>
       </section>
 
     </div>
