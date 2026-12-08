@@ -1,4 +1,5 @@
 (function () {
+    
   'use strict';
 
   var INTERVAL_MS = 5000;
@@ -19,13 +20,14 @@
     '#kita-cards{display:flex;flex-direction:column;gap:10px;overflow:hidden}',
     '.kita-card{border:1px solid #dfe4ee;background:#fff;border-radius:14px;padding:12px 14px;box-shadow:0 1px 3px rgba(16,42,67,.06);color:#00418e}',
     '.kita-card:hover{background:#f2f7fd}',
-    '.kita-acct{display:flex;align-items:center;gap:6px;font-weight:700;font-size:.92em}',
+    '.kita-acct{display:flex;align-items:center;gap:6px;font-weight:700;font-size:.92em;flex:1 1 auto;min-width:0;}',
+    '.kita-head{display:flex;justify-content:space-between;align-items:center;gap:8px}',
     '.kita-acct a{color:inherit;text-decoration:none;display:inline-flex;align-items:center;gap:6px}',
     '.kita-acct a:hover{text-decoration:underline}',
     '.kita-acct svg{width:14px;height:14px;flex:none}',
     '.kita-text{display:block;margin-top:4px;font-size:.95em;line-height:1.55;color:#55677c}',
-    '.kita-time{display:block;margin-top:6px;font-size:.85em;color:#8a97a8}',
-    '.kita-fade-out{animation:kita-fade-out .6s ease-out forwards}',
+    '.kita-tiflex:none;white-space:nowrap;font-size:.85em;color:#8a97a8}',
+    '.kita-fade-flex:none;white-space:nowrap;6s ease-out forwards}',
     '@keyframes kita-fade-out{from{opacity:1}to{opacity:0}}',
     '.kita-move{transition:transform 1s cubic-bezier(.22,1.16,.36,1)}',
     '.card-arrive{background-color:#d8e5f6;transition:transform 1s cubic-bezier(.22,1.16,.36,1),background-color 1.8s ease}',
@@ -40,6 +42,8 @@
     a.className = 'kita-card';
     a.href = t.url;
     a.target = '_blank';
+    var head = document.createElement('div');
+    head.className = 'kita-head';
     a.rel = 'noopener';
     var acct = document.createElement('span');
     acct.className = 'kita-acct';
@@ -50,9 +54,10 @@
     var time = document.createElement('time');
     time.className = 'kita-time';
     time.textContent = t.time;
-    a.appendChild(acct);
+  head.appendChild(acct);
+  head.appendChild(time);
+  a.appendChild(head);
     a.appendChild(txt);
-    a.appendChild(time);
     return a;
   }
 
