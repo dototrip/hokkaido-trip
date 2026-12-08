@@ -171,11 +171,22 @@
     }, FADE_MS);
   }
 
+  // ツイートの時刻を新しい順に並べるための値。date があればそれを、
+  // 無ければ time（MM/DD HH:mm）を使う。
+  function tweetTime(t) {
+    if (t.date) { return new Date(t.date).getTime() || 0; }
+    var m = /^(\d{1,2})\/(\d{1,2})\s+(\d{1,2}):(\d{2})/.exec(t.time || '');
+    if (!m) { return 0; }
+    return new Date(new Date().getFullYear(), +m[1] - 1, +m[2], +m[3], +m[4]).getTime();
+  }
+
   fetch('tweets.json')
     .then(function (res) { return res.json(); })
     .then(function (data) {
-      items = (data.tweets || []).slice().sort(function (a, b) {
-        return new Date(b.date) - new Date(a.date);
+      // tweets.json は配列そのものか {tweets:[...]} のどちらでも読む。
+      var list = Array.isArray(data) ? data : (data.tweets || []);
+      items = list.slice().sort(function (a, b) {
+        return tweetTime(b) - tweetTime(a);
       });
       if (!items.length) { return; }
       if (reduced) {
