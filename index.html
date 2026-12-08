@@ -68,6 +68,11 @@
       button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
       .wrap { max-width: 880px; margin: 0 auto; padding: 0 16px 56px; }
 
+      /* ページ遷移の演出：表示のたびに全体が静かにフェードインする（他ページから戻ってきたときも同じ） */
+      @keyframes page-in { from { opacity: 0; } to { opacity: 1; } }
+      .wrap { animation: page-in .8s cubic-bezier(.22, 1, .36, 1) both; }
+      @media (prefers-reduced-motion: reduce) { .wrap { animation: none; } }
+
       /* Hero */
       .hero { position: relative; margin: 0 -16px; }
       .hero-photo { display: block; width: 100%; height: auto; }
@@ -759,14 +764,13 @@
         border-radius: var(--radius); padding: 16px 18px;
         box-shadow: 0 1px 4px rgba(16, 42, 67, .06);
       }
-      a.kita-card:hover { border-color: var(--accent); }
       a.kita-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
       .kita-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 0 0 6px; }
       .kita-acct { font-size: 14.5px; font-weight: 700; color: var(--accent); margin: 0; overflow-wrap: anywhere; }
       .kita-ext { display: inline-flex; vertical-align: -2px; margin-left: 5px; color: var(--accent); }
       .kita-ext svg { width: 14px; height: 14px; display: block; }
-      .kita-time { font-size: 13px; color: var(--ink-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
-      .kita-post { font-size: 15px; line-height: 1.7; color: var(--ink); margin: 0; overflow-wrap: anywhere; }
+      .kita-time { flex: none; font-size: 13px; color: var(--ink-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
+      .kita-post { font-size: 15px; line-height: 1.7; color: var(--ink-2); margin: 0; overflow-wrap: anywhere; }
       .kita-card[hidden] { display: none; }
       .kita-card.kita-anim-fade { transition: opacity .5s ease; }
       .kita-card.kita-anim-in {
@@ -780,18 +784,9 @@
           transform 1.1s cubic-bezier(.22,1,.36,1);
         will-change: height, transform;
       }
-      /* 波：既存カードが上から順に少し遅れて下へ揺れる（transformのみ＝レイアウト高さに影響しない） */
-      .kita-card.kita-wave { will-change: transform; }
-      .kita-card.kita-wave-dip { animation: kita-wave-dip .88s cubic-bezier(.22,1,.36,1) both; }
-      @keyframes kita-wave-dip {
-        0% { transform: translateY(0); }
-        35% { transform: translateY(7px); }
-        100% { transform: translateY(0); }
-      }
       @media (prefers-reduced-motion: reduce) {
         .kita-card.kita-anim-fade,
         .kita-card.kita-anim-in { transition: none; }
-        .kita-card.kita-wave-dip { animation: none; }
       }
       @media (max-width: 560px) {
         a.kita-card { padding: 14px 16px; }
@@ -816,14 +811,14 @@
             <a href="#recommend">この時期のおすすめ</a>
             <button type="button" class="nav-acc-toggle" aria-expanded="false" aria-controls="navSubRecommend" aria-label="「この時期のおすすめ」の関連リンクを開く"><span class="nav-acc-arrow" aria-hidden="true">▸</span></button>
           </div>
-          <div class="nav-acc-body" id="navSubRecommend"><div class="nav-acc-inner"><a href="https://muse.ai/s/hokkaido-seasonal-highlights-jxw6xsxdcpzxksxr/GpoFABiGXylHpwKurwrMpEkuJfz91GEROPRG45wNmHQ">もっと見る</a></div></div>
+          <div class="nav-acc-body" id="navSubRecommend"><div class="nav-acc-inner"><a href="spots.html">もっと見る</a></div></div>
         </li>
         <li class="nav-acc">
           <div class="nav-acc-row">
             <a href="#lunch">おいしい</a>
             <button type="button" class="nav-acc-toggle" aria-expanded="false" aria-controls="navSubLunch" aria-label="「おいしい」の関連リンクを開く"><span class="nav-acc-arrow" aria-hidden="true">▸</span></button>
           </div>
-          <div class="nav-acc-body" id="navSubLunch"><div class="nav-acc-inner"><a href="https://muse.ai/s/yin-shi-dian-pezi-xpxl6xsxhaxxhaxzf/AllmSjOZVnaU98dv_GbpZcuMj4tV3oW0APRDEPxGLmE">もっと見る</a></div></div>
+          <div class="nav-acc-body" id="navSubLunch"><div class="nav-acc-inner"><a href="food.html">もっと見る</a></div></div>
         </li>
         <li><a href="#outfit">服装</a></li>
         <li><a href="#packing">荷物リスト</a></li>
@@ -1152,7 +1147,7 @@
           </div>
         </div>
       </div>
-      <a class="rec-more" href="../hokkaido-seasonal-highlights/">オススメをもっと見る<span class="rec-more-arrow" aria-hidden="true">→</span></a>
+      <a class="rec-more" href="spots.html">オススメをもっと見る<span class="rec-more-arrow" aria-hidden="true">→</span></a>
 
       <h2 id="lunch">おいしい</h2>
       <div class="rec-grid">
@@ -1205,7 +1200,7 @@
           </div>
         </div>
       </div>
-      <a class="rec-more" href="../yin-shi-dian-pezi/">おいしいものをもっとみる<span class="rec-more-arrow" aria-hidden="true">→</span></a>
+      <a class="rec-more" href="food.html">おいしいものをもっとみる<span class="rec-more-arrow" aria-hidden="true">→</span></a>
 
       <h2 id="outfit">服装</h2>
       <div class="card">
@@ -1327,23 +1322,22 @@
       </div>
 
 <h2 id="news">道東ニュース</h2>
-<div class="live-actions"><span class="live-updated" id="newsUpdated">2026年12月8日 15:13更新</span></div>
 <div id="newsList"><div class="card news-box"><ul class="news-list is-collapsed" id="newsListUl">
-<li class="news-item"><a href="https://news.google.com/rss/articles/CBMiT0FVX3lxTFB6bEw5UTBpcXE2Q09QSVktM0drZF9CUDdsOW9LSXhta1NwUHJoWV9PbFJNbDdTV2hJdlRKNHdzZXRnc2VmT3BDdEtjbkxpUFk?oc=5" target="_blank" rel="noopener">国設阿寒湖畔スキー場 - 北海道の天気・…</a><span class="news-meta">12/5</span></li>
-<li class="news-item"><a href="https://news.google.com/rss/articles/CBMif0FVX3lxTE0tTVF3enFFeE1PUzVmbzlZYXVIRkp5ZV9lU0tvOTRjeE15ZUY3OUpaWFMwLWlmY3Y0bENsZHcxVmwzNmtCSVRkM05XNzd0alFabklReFF2bWpBek5oSm1VSUl2aldsSVBqOS1sY2VYMDVJa3FYbFVvRXpJSWNLNm8?oc=5" target="_blank" rel="noopener">阿寒湖のマリモ８６個 冬ごもり 展示観察…</a><span class="news-meta">12/4</span></li>
-<li class="news-item"><a href="https://news.google.com/rss/articles/CBMijwFBVV95cUxQSG5JYkUyQU1XZUp6QVRsVTRBbXowZjNRcFd4MEZ6SGo1Ylh4dC1jcGdYajIwTjBoRmowNnAtZ1MtblFWQ3M5QlZET1k4Q2FocUROOFJlRUdaRkpOd3RzelhDUDItbUlUSnBidzQ1aC1HM2xmYjdCMHQ5ZjFhSlgxSGZ0M0lDTGxLVHJ2VHlVUQ?oc=5" target="_blank" rel="noopener">網走の四季をアロマで発信 東京農大生が4…</a><span class="news-meta">12/2</span></li>
-<li class="news-item"><a href="https://news.google.com/rss/articles/CBMijgFBVV95cUxQcTk5ck9NZ0poN0wzbzBEcmtwSzExOExHNE1xY1FuTl9SbmoxSFJuOWtBVUFZNDE1OEROR29hb0pXSTlzMlpTN00wbmZBdGRielpadlJiUnE3NDMyYm5mY3hIdVhjNXdHLVpiUnNlWVUwY3MzZ0NvcllvV2prQXdvcDRBQjVBOTNpdVY3R3Zn?oc=5" target="_blank" rel="noopener">北海道の釧路空港クリスマスツリー華やか …</a><span class="news-meta">12/8</span></li>
-<li class="news-item"><a href="https://news.google.com/rss/articles/CBMiU0FVX3lxTE4tOVR6bnd2MUtLQVAxTkZGWkwzRENtS2JBaXVCS0JzcENGREVIelNhQW5OamNEUmlLZlBUS0hLamJhNUNoeW5MMlNQVEZ3cFdlQ1pj?oc=5" target="_blank" rel="noopener">釧路空港にクリスマスツリー華やか 「木の…</a><span class="news-meta">12/8</span></li>
-<li class="news-item"><a href="https://news.google.com/rss/articles/CBMif0FVX3lxTFBLeG9ZbWtKc05vU2kwYnFBeFdubkFvY21xUjhJcWxMdW5ZdUtpemxmUW5mZjFibzJyNVpJNWxIclVvQWtfeTJHSFRCSG1tZzV6XzdzRHI1cEVuSUsxNkM5aVBtaUk1M1V1MmM1LWlERVJ1SVZqa3QyWUVyLVJLZXM?oc=5" target="_blank" rel="noopener">「鮭いくら丼」50食無料配布 3時間以上…</a><span class="news-meta">12/7</span></li>
-<li class="news-item"><a href="https://news.google.com/rss/articles/CBMiYkFVX3lxTE9ERnpNUDRSd2RfM2RzQ21UT20wbWg3aWVTc19Pa1djS0lNekRxTnpsUzVLUkFseWVaeTd6UFNydEJrYmhOSVFLYmlMd25LOE1STVJFd1JNVUkwOFV1cDBlR2VR?oc=5" target="_blank" rel="noopener">釧路湿原国立公園 夢ヶ丘展望台手前の階段…</a><span class="news-meta">12/7</span></li>
-<li class="news-item"><a href="https://news.google.com/rss/articles/CBMif0FVX3lxTFBDRmhmQ3BSZFFUbGtfZXd0Z0pyUTZuOTRIN0U5ajRObE12MTJ0bUZCeDBHODhXdGk5dG5naTFPUjdTOWIyUDhBbHNON0VkdXhZYTNsV0h4T2lmamtCWWtFOHRqa0w3aGx6cTFHbTFmSTh3V3lucjhFcEV1UVVyRzQ?oc=5" target="_blank" rel="noopener">トナカイ大きく迫力 北海道の釧路市動物園…</a><span class="news-meta">12/7</span></li>
-<li class="news-item"><a href="https://news.google.com/rss/articles/CBMiU0FVX3lxTE42M1RWNGZwU01UUVZ5WXIyTXVIbUtycGxDSmNZVzdVRTRiOG80SkJQLTB5S2hQSGlUM1pqSi1ZMzdhbHB2OVNqQ3NqUmhhWEtJV0s0?oc=5" target="_blank" rel="noopener">トナカイ大きく迫力 釧路市動物園でＸマス…</a><span class="news-meta">12/7</span></li>
-<li class="news-item"><a href="https://news.google.com/rss/articles/CBMiakFVX3lxTE91YlFra21QZk1fekV1c1ZFNTRCYWF0R0Q5dXhBY0w0ZVZtMWt5SF92RV9tMUpGcG9lLXJGaWJZT1BWQ0dzc21Hb3hyOWtUS3Q2eXVSQnA3dFFZeE5GdGN2QjlpLS1JMGRKSnc?oc=5" target="_blank" rel="noopener">＜画像12 / 13＞釧路湿原と夕日の絶…</a><span class="news-meta">12/6</span></li>
-<li class="news-item"><a href="https://news.google.com/rss/articles/CBMif0FVX3lxTE8xN0JHOHJkd0lOaUxrWmt0RzA3b2pJbk5rREZGY0UwUVJMeVRsZzNYQ01BbzlUYXctTXdXZHlMOWhiUzRRUXAyeVZwR0NzUDhDUmlIc0lxYTZreklZamhiZ29heW5WdEJqcTU5WHFGbnUwc0dXaWprVnJFNGVOVXM?oc=5" target="_blank" rel="noopener">熊本地震で被災して“一人ボール遊び”を覚…</a><span class="news-meta">12/6</span></li>
-<li class="news-item"><a href="https://news.google.com/rss/articles/CBMiWkFVX3lxTE42QThuUVE2ZDhGY1FKeW1MUjUzSUZSTzM2d2ZQcXl3anEwUlFuZVR6VFVUa1hRUlc1Qnd3RmEzaTM3cldkNzVYMjdLLXNBM2drRURPV0hmSUNPZw?oc=5" target="_blank" rel="noopener">網走・濤沸湖のカキ初出荷 雑味なくクリー…</a><span class="news-meta">12/5</span></li>
-<li class="news-item"><a href="https://news.google.com/rss/articles/CBMiX0FVX3lxTE1wY3R0Y29oZVhHUDFDbWRocklzZ3VmbVpndTJWR19GUmhHOGNqNmhjV2F1N0lGUzNzS2tWcEtmdmRCUmcwdUlDUDU5LXF6RWJYUThmVEc3azh6SXI0Umxn?oc=5" target="_blank" rel="noopener">北海道の観光列車おめみえ！札幌～網走間 …</a><span class="news-meta">12/5</span></li>
-<li class="news-item"><a href="https://news.google.com/rss/articles/CBMiWkFVX3lxTFBpYi1fRXhhWWhiRTdVZDVldDRZT2VNWFBPWnZSUFBhRktGWlVqV1BfbFZEZVNSUkYxQ1dNS2hfc3BUamx0WW1PUkxudkNBQzlmcUtiZmthb3AyUQ?oc=5" target="_blank" rel="noopener">「阿寒湖のマリモ」湖底で冬ごもり 4日間…</a><span class="news-meta">12/4</span></li>
-<li class="news-item"><a href="https://news.google.com/rss/articles/CBMiP0FVX3lxTE55Q3hLREFJZ1JTLWVqWWFjSk9RLTVaakJRa29ONkZpQkZsdUJ6cW1weVNaNWJFdGFSRFZHbnk5cw?oc=5" target="_blank" rel="noopener">道東 道路の気象影響リスク予測・天気予報</a><span class="news-meta">12/2</span></li>
+<li class="news-item"><a>濤沸湖産マガキ初出荷、冬の味覚</a></li>
+<li class="news-item"><a>釧路市動物園でクリスマスイベント</a></li>
+<li class="news-item"><a>別保公園でイルミ点灯、白銀彩る</a></li>
+<li class="news-item"><a>道東の空港でウェルカムミルク</a></li>
+<li class="news-item"><a>雌阿寒岳、警戒レベル1に</a></li>
+<li class="news-item"><a>タンチョウ飛来数を確認、鶴居村</a></li>
+<li class="news-item"><a>豪華観光列車「赤い星」札幌～網走</a></li>
+<li class="news-item"><a>女満別で33センチの雪</a></li>
+<li class="news-item"><a>道東の旅の組み方、プロが指南</a></li>
+<li class="news-item"><a>釧路のシシャモ水揚げ100トン超</a></li>
+<li class="news-item"><a>アウトドアガイド「プロガイド釧路」設立</a></li>
+<li class="news-item"><a>阿寒湖のマリモ86個が冬ごもり</a></li>
+<li class="news-item"><a>釧路のスゴすぎる朝活事情</a></li>
+<li class="news-item"><a>釧路駅前が劇的変化、ホテルラッシュ</a></li>
+<li class="news-item"><a>網走の四季をアロマで発信</a></li>
 </ul><div class="news-more-wrap"><button type="button" class="news-more" id="newsMoreBtn" aria-expanded="false" aria-controls="newsListUl"><span id="newsMoreLabel">もっと見る</span><span class="news-more-arrow" aria-hidden="true">▼</span></button></div></div></div>
 <p class="update-note">「道東／釧路／阿寒／知床／網走／女満別」で検索し、天気・雪・道路・交通・イベントなど旅に使えそうな記事を優先表示しています。</p>
 
@@ -3120,8 +3114,6 @@
       var INTERVAL = 4500;
       var FADE_MS = 520;
       var SLIDE_MS = 1120;
-      var WAVE_STAGGER = 75;
-      var WAVE_MS = 880;
       if (cards.length <= PAGE) return;
 
       var queue = cards.slice();
@@ -3215,36 +3207,9 @@
           leaving.style.paddingTop = '0px';
           leaving.style.paddingBottom = '0px';
 
-          // 波：残る3枚が上から順に 75ms ずつ遅れて小さく下へ揺れる。
-          // transform のみの動きなのでレイアウト高さは変わらず、
-          // 上で固定したコンテナの高さは一切崩れない。
-          var staying = vis.slice(0, vis.length - 1);
-          staying.forEach(function (card, idx) {
-            var delay = idx * WAVE_STAGGER;
-            if (typeof card.animate === 'function') {
-              try {
-                card.animate(
-                  [
-                    { transform: 'translateY(0px)' },
-                    { transform: 'translateY(7px)', offset: 0.35 },
-                    { transform: 'translateY(0px)' }
-                  ],
-                  { duration: WAVE_MS, delay: delay, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'none' }
-                );
-                return;
-              } catch (e) { /* フォールバックへ */ }
-            }
-            card.classList.add('kita-wave', 'kita-wave-dip');
-            card.style.animationDelay = delay + 'ms';
-          });
-
           window.setTimeout(function () {
             clearAnim(entering);
             clearAnim(leaving);
-            staying.forEach(function (card) {
-              card.classList.remove('kita-wave', 'kita-wave-dip');
-              card.style.animationDelay = '';
-            });
             leaving.hidden = true;
             // 4枚の最終状態が確定してからコンテナの高さ固定を解除する
             container.style.height = '';
@@ -3263,6 +3228,19 @@
         } else if (!timer) {
           timer = setInterval(step, INTERVAL);
         }
+      });
+    })();
+    </script>
+    <script>
+    // ページ遷移のフェードイン：ブラウザの「戻る」等でキャッシュから復元されたときも、同じフェードを再生する
+    (function () {
+      var wrap = document.querySelector('.wrap');
+      if (!wrap) return;
+      window.addEventListener('pageshow', function (e) {
+        if (!e.persisted) return;
+        wrap.style.animation = 'none';
+        void wrap.offsetWidth;
+        wrap.style.animation = '';
       });
     })();
     </script>
