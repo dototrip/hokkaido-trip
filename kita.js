@@ -11,6 +11,11 @@
   // 先頭に戻ってループする。新しいカードのスライドは transform
   // だけの FLIP で行う。コンテナの高さは最も高い4枚分で常時固定
   // するので、1枚の間もページがズレない。
+  // キーワード切替：keywords.json が読めた場合のみ、#kita-cards の
+  // 直前に「すべて」「阿寒岳」「阿寒」「釧路」のチップ行を出す。
+  // ボタンを押すと対象のリストに切り替え、ローテーションを最初
+  // （1件表示）からやり直す。keywords.json が読めなければ
+  // ボタン行を出さず、従来どおり tweets.json のみで表示する。
 
   var INTERVAL_MS = 5000;
   var FADE_MS = 600;
@@ -37,6 +42,9 @@
     '.kita-acct svg{width:14px;height:14px;flex:none}',
     '.kita-text{display:block;margin-top:4px;font-size:.95em;line-height:1.55;color:#55677c}',
     '.kita-time{flex:none;white-space:nowrap;font-size:.85em;color:#8a97a8}',
+    '.kita-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}',
+    '.kita-chip{border:1px solid #648cba;background:#fff;color:#648cba;border-radius:999px;padding:4px 14px;font-size:.9em;cursor:pointer}',
+    '.kita-chip.is-active{background:#648cba;color:#fff}',
     '.kita-fade-out{animation:kita-fade-out .6s ease-out forwards}',
     '@keyframes kita-fade-out{from{opacity:1}to{opacity:0}}',
     '.kita-move{transition:transform 1s cubic-bezier(.22,1.16,.36,1)}',
@@ -72,8 +80,14 @@
   }
 
   var items = [];
+  var allItems = [];
+  var keywordLists = null;
   var idx = 0;
   var busy = false;
+  var timer = null;
+  var runId = 0;
+  var resizeBound = false;
+  var chips = [];
 
   function gapPx() {
     var gap = window.getComputedStyle(container).columnGap;
@@ -152,6 +166,7 @@
   function rotate() {
     if (busy || items.length <= 1) { return; }
     busy = true;
+    var myRun = runId;
     var next = items[idx];
     idx = (idx + 1) % items.length;
     if (container.children.length < VISIBLE && container.children.length < items.length) {
@@ -166,6 +181,7 @@
     }
     last.classList.add('kita-fade-out');
     window.setTimeout(function () {
+      if (myRun !== runId) { return; }
       if (last.parentNode === container) { last.remove(); }
       prependTop(next);
     }, FADE_MS);
@@ -180,31 +196,101 @@
     return new Date(new Date().getFullYear(), +m[1] - 1, +m[2], +m[3], +m[4]).getTime();
   }
 
+  function sortList(list) {
+    return list.slice().sort(function (a, b) {
+      return tweetTime(b) - tweetTime(a);
+    });
+  }
+
+  // 指定したリストで表示を最初からやり直す（1件表示から開始）。
+  function startList(list) {
+    runId += 1;
+    busy = false;
+    items = list;
+    if (timer) { window.clearInterval(timer); timer = null; }
+    container.innerHTML = '';
+    if (!items.length) { return; }
+    if (reduced) {
+      // アニメーションなしで最初から4枚表示する。
+      items.slice(0, VISIBLE).forEach(function (t) {
+        container.appendChild(makeCard(t));
+      });
+      idx = VISIBLE % items.length;
+      reserveHeight();
+      timer = window.setInterval(rotate, INTERVAL_MS);
+      return;
+    }
+    // 表示直後は一番新しいツイート1件だけ。
+    container.appendChild(makeCard(items[0]));
+    idx = 1 % items.length;
+    reserveHeight();
+    if (!resizeBound) {
+      window.addEventListener('resize', reserveHeight);
+      resizeBound = true;
+    }
+    timer = window.setInterval(rotate, INTERVAL_MS);
+  }
+
+  function setActiveChip(key) {
+    chips.forEach(function (c) {
+      var active = c.key === key;
+      c.button.classList.toggle('is-active', active);
+      c.button.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+  }
+
+  // #kita-cards の直前にキーワードのチップ行を挿入する。
+  function buildChips() {
+    var defs = [
+      { key: 'all', label: 'すべて' },
+      { key: 'akandake', label: '阿寒岳' },
+      { key: 'akan', label: '阿寒' },
+      { key: 'kushiro', label: '釧路' }
+    ];
+    var row = document.createElement('div');
+    row.className = 'kita-chips';
+    defs.forEach(function (def) {
+      var button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'kita-chip';
+      button.textContent = def.label;
+      button.setAttribute('aria-pressed', def.key === 'all' ? 'true' : 'false');
+      if (def.key === 'all') { button.classList.add('is-active'); }
+      button.addEventListener('click', function () {
+        if (!keywordLists) { return; }
+        var list = keywordLists[def.key];
+        if (!list || !list.length) { list = allItems; }
+        setActiveChip(def.key);
+        startList(list);
+      });
+      chips.push({ key: def.key, button: button });
+      row.appendChild(button);
+    });
+    container.parentNode.insertBefore(row, container);
+  }
+
   fetch('tweets.json')
     .then(function (res) { return res.json(); })
     .then(function (data) {
       // tweets.json は配列そのものか {tweets:[...]} のどちらでも読む。
       var list = Array.isArray(data) ? data : (data.tweets || []);
-      items = list.slice().sort(function (a, b) {
-        return tweetTime(b) - tweetTime(a);
-      });
-      if (!items.length) { return; }
-      if (reduced) {
-        // アニメーションなしで最初から4枚表示する。
-        items.slice(0, VISIBLE).forEach(function (t) {
-          container.appendChild(makeCard(t));
-        });
-        idx = VISIBLE % items.length;
-        reserveHeight();
-        window.setInterval(rotate, INTERVAL_MS);
-        return;
-      }
-      // 表示直後は一番新しいツイート1件だけ。
-      container.appendChild(makeCard(items[0]));
-      idx = 1 % items.length;
-      reserveHeight();
-      window.addEventListener('resize', reserveHeight);
-      window.setInterval(rotate, INTERVAL_MS);
+      allItems = sortList(list);
+      if (!allItems.length) { return; }
+      fetch('keywords.json')
+        .then(function (res) {
+          if (!res.ok) { throw new Error('keywords.json not found'); }
+          return res.json();
+        })
+        .then(function (kw) {
+          keywordLists = { all: allItems };
+          ['akandake', 'akan', 'kushiro'].forEach(function (key) {
+            var arr = kw ? kw[key] : null;
+            keywordLists[key] = Array.isArray(arr) ? sortList(arr) : [];
+          });
+          buildChips();
+          startList(allItems);
+        })
+        .catch(function () { startList(allItems); })
     })
     .catch(function () { /* tweets.json が読めなければ表示なし */ });
 })();
