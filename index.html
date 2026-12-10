@@ -13,6 +13,21 @@
     <meta name="theme-color" content="#00418e" />
     <title>どうトリップ</title>
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="preconnect" href="https://api.open-meteo.com" />
+    <script>
+      /* スポット用Open-Meteo取得の先行開始：headの時点で、全地点（雌阿寒岳山頂／登山口／
+         オンネトー／釧路湿原／阿寒湖畔）×3日分を1リクエストで投げておき、本体のスポット
+         処理がそのPromise（window.__spotBoot）を使い回す。画像やLeafletの読み込みを
+         待たずに取得が始まるので、初回表示までの待ち時間を縮める */
+      (function () {
+        try {
+          var url = "https://api.open-meteo.com/v1/forecast?latitude=43.386,43.39,43.382,43.07,43.434&longitude=144.009,144.03,143.973,144.4,144.103&elevation=1499,1000,610,10,431&hourly=temperature_2m,apparent_temperature,weather_code,snowfall,wind_speed_10m&daily=sunrise,sunset&wind_speed_unit=ms&timezone=Asia%2FTokyo&forecast_days=3";
+          var p = fetch(url).then(function (r) { if (!r.ok) throw new Error("http " + r.status); return r.json(); });
+          p.catch(function () {});
+          window.__spotBoot = p;
+        } catch (e) { /* 先行開始できなくても本体の取得で賄う */ }
+      })();
+    </script>
     <style>
       :root {
         --bg: #ffffff;
@@ -1442,23 +1457,22 @@
       </div>
 
 <h2 id="news">道東ニュース</h2>
-<div class="live-actions"><span class="live-updated" id="newsUpdated">2026年12月10日 13:32更新</span></div>
 <div id="newsList"><div class="card news-box"><ul class="news-list is-collapsed" id="newsListUl">
-<li class="news-item"><a href="https://news.google.com/rss/articles/CBMibkFVX3lxTE9IQkVHQnkzQXdfR2otSUxFcG91WUZsVXZhcWdtZV8wWlhXSVh6NWllZnB0TUFCQWh6bDZJWWZfVGVCc19FMGVGbF9yaWVCQ0xIOG5POUx4YUI2T1ZDSWNNeTdTRjh1Qmg1SWlpSm93?oc=5" target="_blank" rel="noopener">画像1 / 33＞【コロナ対策情報付き】…</a><span class="news-meta">12/9</span></li>
-<li class="news-item"><a href="https://news.google.com/rss/articles/CBMiX0FVX3lxTFBabUw2X094ZzFNcnY1Q3I5c0JVd1ZDTDdPWEwydEctdnMxb3ZqMU5kZkZOUXZzNUtkeVBfSkVUMmpUcms2dFFhMHFLVmpnSmY3SWdHazNSUkxKX1BycnU4?oc=5" target="_blank" rel="noopener">JR北海道「流氷物語号」も全車指定席に。…</a><span class="news-meta">12/10</span></li>
-<li class="news-item"><a href="https://news.google.com/rss/articles/CBMif0FVX3lxTFBwcmdUUHkybC0tOEctZ3hRVjhobWFERHc5YnhrMjJpSFN4R2w1YVg2djl2OVZCcmx5WkpjemxiTGRDamxvV3R2WXJtdk1DTUxzM0RMOGJLSDhkUmNYMW0xOHVuVnJiRjI1bjVMSzEyazBmY2R6ZXc4aGhJb2J5YnM?oc=5" target="_blank" rel="noopener">日本航空の旅客機が仙台空港に緊急着陸 女…</a><span class="news-meta">12/10</span></li>
-<li class="news-item"><a href="https://news.google.com/rss/articles/CBMiWkFVX3lxTFBmbm16aFhqMUZFUkpidFNKNTVvNTlYQkRkY0MzWHBNOTVjQkJSZXlYNk9aa2xuNnpiMHEtaFZKaldhMlFZcWs4VUlRLU1VNVU0V1dkajExYkZRZw?oc=5" target="_blank" rel="noopener">【速報】女満別発羽田行き旅客機「焦げ臭い…</a><span class="news-meta">12/10</span></li>
-<li class="news-item"><a href="https://news.google.com/rss/articles/CBMiakFVX3lxTE91YlFra21QZk1fekV1c1ZFNTRCYWF0R0Q5dXhBY0w0ZVZtMWt5SF92RV9tMUpGcG9lLXJGaWJZT1BWQ0dzc21Hb3hyOWtUS3Q2eXVSQnA3dFFZeE5GdGN2QjlpLS1JMGRKSnc?oc=5" target="_blank" rel="noopener">＜画像12 / 13＞釧路湿原と夕日の絶…</a><span class="news-meta">12/10</span></li>
-<li class="news-item"><a href="https://news.google.com/rss/articles/CBMiakFVX3lxTE9HcEdWZkV5ajVmTjlGNVBNd0JkVXYxZ3dMa0pKNkJDRjMtbE9NVWpoNkZ1a1d2eGlFU291SVdyS2RRcGhobW5SSGVCM3FzcVJBc0FHYlJxdnNRaWdkZ0ZDUGhpbDAyVWluVGc?oc=5" target="_blank" rel="noopener">＜画像2 / 3＞鉄道で気軽に行ける！ …</a><span class="news-meta">12/9</span></li>
-<li class="news-item"><a href="https://news.google.com/rss/articles/CBMijgFBVV95cUxPTFBhWmlHME16THptMDl1WHRFcWZGMnhJRGJxNDlHWEI4SmpYdjJmMlBFRENQNGxJVTBWRi1qTEgxTkZoNVpMdmFWY2U2S1UzTHZqaHozNE9BWUNBejVIU1NpRUNWLVAzb0JKbklUV3lOdzVINEwwb2ZnbnBmVTRNVXdfbmVFS2JSX3NlbEl3?oc=5" target="_blank" rel="noopener">網走湖のワカサギ釣り、漁獲量の大幅減少で…</a><span class="news-meta">12/8</span></li>
-<li class="news-item"><a href="https://news.google.com/rss/articles/CBMihwFBVV95cUxNV3RuMjIzLTRrZVd3SW9nZ1E4RXFOdTl1UGFvUVNiVFlaN1djYW9jdnpWNGVaS0t2NXdBUGJHRmhjdWxQcUZzbVNiN1FLVnZYek5DXzk2TkphQUZGazJQX2hyUF9rWVBpVUstNG1wbURZTHJUUUxxTVNZZ0xBblZmVmhBRHc3Y28?oc=5" target="_blank" rel="noopener">網走湖のワカサギ釣り、漁獲量の大幅減少で…</a><span class="news-meta">12/8</span></li>
-<li class="news-item"><a href="https://news.google.com/rss/articles/CBMiV0FVX3lxTE1Eb3pYMnhadnUyZ18tUHVlU0ppNnhEc1UzQmJRU2JXcC1BaEpMTk5xeWVVWGJ5R0Y0M0RrWmM2cVJJWXV1ZHZFX1VUeGpqYnJxZVQ2SlFiOA?oc=5" target="_blank" rel="noopener">【大雪情報】北海道【吉井さんの天気予報 …</a><span class="news-meta">12/8</span></li>
-<li class="news-item"><a href="https://news.google.com/rss/articles/CBMijgFBVV95cUxQcTk5ck9NZ0poN0wzbzBEcmtwSzExOExHNE1xY1FuTl9SbmoxSFJuOWtBVUFZNDE1OEROR29hb0pXSTlzMlpTN00wbmZBdGRielpadlJiUnE3NDMyYm5mY3hIdVhjNXdHLVpiUnNlWVUwY3MzZ0NvcllvV2prQXdvcDRBQjVBOTNpdVY3R3Zn?oc=5" target="_blank" rel="noopener">北海道の釧路空港クリスマスツリー華やか …</a><span class="news-meta">12/8</span></li>
-<li class="news-item"><a href="https://news.google.com/rss/articles/CBMiU0FVX3lxTE4tOVR6bnd2MUtLQVAxTkZGWkwzRENtS2JBaXVCS0JzcENGREVIelNhQW5OamNEUmlLZlBUS0hLamJhNUNoeW5MMlNQVEZ3cFdlQ1pj?oc=5" target="_blank" rel="noopener">釧路空港にクリスマスツリー華やか 「木の…</a><span class="news-meta">12/8</span></li>
-<li class="news-item"><a href="https://news.google.com/rss/articles/CBMif0FVX3lxTFBLeG9ZbWtKc05vU2kwYnFBeFdubkFvY21xUjhJcWxMdW5ZdUtpemxmUW5mZjFibzJyNVpJNWxIclVvQWtfeTJHSFRCSG1tZzV6XzdzRHI1cEVuSUsxNkM5aVBtaUk1M1V1MmM1LWlERVJ1SVZqa3QyWUVyLVJLZXM?oc=5" target="_blank" rel="noopener">「鮭いくら丼」50食無料配布 3時間以上…</a><span class="news-meta">12/7</span></li>
-<li class="news-item"><a href="https://news.google.com/rss/articles/CBMiYkFVX3lxTE9ERnpNUDRSd2RfM2RzQ21UT20wbWg3aWVTc19Pa1djS0lNekRxTnpsUzVLUkFseWVaeTd6UFNydEJrYmhOSVFLYmlMd25LOE1STVJFd1JNVUkwOFV1cDBlR2VR?oc=5" target="_blank" rel="noopener">釧路湿原国立公園 夢ヶ丘展望台手前の階段…</a><span class="news-meta">12/7</span></li>
-<li class="news-item"><a href="https://news.google.com/rss/articles/CBMif0FVX3lxTFBDRmhmQ3BSZFFUbGtfZXd0Z0pyUTZuOTRIN0U5ajRObE12MTJ0bUZCeDBHODhXdGk5dG5naTFPUjdTOWIyUDhBbHNON0VkdXhZYTNsV0h4T2lmamtCWWtFOHRqa0w3aGx6cTFHbTFmSTh3V3lucjhFcEV1UVVyRzQ?oc=5" target="_blank" rel="noopener">トナカイ大きく迫力 北海道の釧路市動物園…</a><span class="news-meta">12/7</span></li>
-<li class="news-item"><a href="https://news.google.com/rss/articles/CBMiU0FVX3lxTE42M1RWNGZwU01UUVZ5WXIyTXVIbUtycGxDSmNZVzdVRTRiOG80SkJQLTB5S2hQSGlUM1pqSi1ZMzdhbHB2OVNqQ3NqUmhhWEtJV0s0?oc=5" target="_blank" rel="noopener">トナカイ大きく迫力 釧路市動物園でＸマス…</a><span class="news-meta">12/7</span></li>
+<li class="news-item"><a>濤沸湖産マガキ初出荷、冬の味覚</a></li>
+<li class="news-item"><a>釧路市動物園でクリスマスイベント</a></li>
+<li class="news-item"><a>別保公園でイルミ点灯、白銀彩る</a></li>
+<li class="news-item"><a>道東の空港でウェルカムミルク</a></li>
+<li class="news-item"><a>雌阿寒岳、警戒レベル1に</a></li>
+<li class="news-item"><a>タンチョウ飛来数を確認、鶴居村</a></li>
+<li class="news-item"><a>豪華観光列車「赤い星」札幌～網走</a></li>
+<li class="news-item"><a>女満別で33センチの雪</a></li>
+<li class="news-item"><a>道東の旅の組み方、プロが指南</a></li>
+<li class="news-item"><a>釧路のシシャモ水揚げ100トン超</a></li>
+<li class="news-item"><a>アウトドアガイド「プロガイド釧路」設立</a></li>
+<li class="news-item"><a>阿寒湖のマリモ86個が冬ごもり</a></li>
+<li class="news-item"><a>釧路のスゴすぎる朝活事情</a></li>
+<li class="news-item"><a>釧路駅前が劇的変化、ホテルラッシュ</a></li>
+<li class="news-item"><a>網走の四季をアロマで発信</a></li>
 </ul><div class="news-more-wrap"><button type="button" class="news-more" id="newsMoreBtn" aria-expanded="false" aria-controls="newsListUl"><span id="newsMoreLabel">もっと見る</span><span class="news-more-arrow" aria-hidden="true">▼</span></button></div></div></div>
 
       <section class="map-section" aria-label="道東マップ">
@@ -2986,7 +3000,12 @@
       /* スポット：別スペース「山の天気」の最終形の移植。地点（雌阿寒岳／オンネトー／釧路湿原）と
          日付（今日・明日・明後日）をボタンで切り替える。初期状態はオンネトーが選択済みで、
          カードを表示し、開いた時点でOpen-Meteoからの取得を開始する。
-         更新ボタンはなし。取得に失敗したカードは数値を出さず「取得できませんでした」だけを表示する */
+         取得は全地点×3日分を1リクエストに統合し、headで先行開始したPromiseを使い回すため、
+         地点・日付の切替では追加通信をしない。localStorageに前回取得したデータを保存し、
+         30分以内なら開いた瞬間にそれで表示して裏で最新に差し替える（SWR）。1リクエスト化で
+         取得失敗時は全カードに響くため、失敗時はキャッシュ表示の維持／予備データへの切替で賄う。
+         更新ボタンはなし。データもキャッシュも無い状態で取得に失敗したカードは
+         数値を出さず「取得できませんでした」だけを表示する */
       (function () {
         "use strict";
         var AKAN   = { lat: 43.434, lon: 144.103, elev: 431 };
@@ -2994,10 +3013,13 @@
         var SUMMIT = { lat: 43.386, lon: 144.009, elev: 1499 };
         var ONNETO = { lat: 43.382, lon: 143.973, elev: 610 };
         var KUSHIRO = { lat: 43.07, lon: 144.40, elev: 10 };
+        /* 1リクエストにまとめる地点の並び。取得結果の配列もこの順で返る。
+           阿寒湖畔は雌阿寒岳の日の出・日没用（従来の取得地点を維持するため含める） */
+        var POINTS = [SUMMIT, ONSEN, ONNETO, KUSHIRO, AKAN];
         var LOCS = [
-          { name: "雌阿寒岳", main: SUMMIT, trail: ONSEN, sun: AKAN, elevBtn: "1,499m" },
-          { name: "オンネトー", main: ONNETO, trail: null, sun: ONNETO, elevBtn: "623m" },
-          { name: "釧路湿原", main: KUSHIRO, trail: null, sun: KUSHIRO, elevBtn: "約10m" }
+          { name: "雌阿寒岳", main: 0, trail: 1, sun: 4, elevBtn: "1,499m" },
+          { name: "オンネトー", main: 2, trail: null, sun: 2, elevBtn: "623m" },
+          { name: "釧路湿原", main: 3, trail: null, sun: 3, elevBtn: "約10m" }
         ];
         var curLocIdx = 1;
         function curLoc() { return LOCS[curLocIdx]; }
@@ -3117,37 +3139,119 @@
           return SVG_OPEN + inner + "</svg>";
         }
 
-        function omUrl(loc, date) {
-          return "https://api.open-meteo.com/v1/forecast?latitude=" + loc.lat + "&longitude=" + loc.lon +
-            "&elevation=" + loc.elev +
-            "&hourly=temperature_2m,apparent_temperature,weather_code,snowfall,wind_speed_10m" +
-            "&daily=sunrise,sunset" +
-            "&wind_speed_unit=ms&timezone=Asia%2FTokyo&start_date=" + date + "&end_date=" + date;
+        /* 全地点×3日分を1リクエストで取得するURL（headで先行開始した取得と同じ内容）。
+           地点・日付を切り替えても、この1回分のデータから描くので追加通信は発生しない */
+        function ptsJoin(key) { return POINTS.map(function (p) { return p[key]; }).join(","); }
+        var SPOT_API_URL = "https://api.open-meteo.com/v1/forecast?latitude=" + ptsJoin("lat") +
+          "&longitude=" + ptsJoin("lon") + "&elevation=" + ptsJoin("elev") +
+          "&hourly=temperature_2m,apparent_temperature,weather_code,snowfall,wind_speed_10m" +
+          "&daily=sunrise,sunset&wind_speed_unit=ms&timezone=Asia%2FTokyo&forecast_days=3";
+
+        /* 取得データの保持：spotDataはPOINTSと同順の地点別予報の配列。
+           localStorageには生データを「開いた日のJST日付」をキーに保存し、30分以内なら
+           開いた瞬間にそれで表示して裏で最新に差し替える（SWR）。30分を超えたデータは
+           即表示には使わず、取得に失敗したときの予備としてだけ保持する（1リクエスト化で
+           失敗すると全カードに響くため、その受け皿にする）。
+           保存できない環境ではメモリ内だけで動くよう、読み書きの失敗は無視する */
+        var SPOT_LS_PREFIX = "doutrip-spot-data-v1:";
+        var SPOT_LS_TTL = 30 * 60 * 1000;
+        var spotData = null;
+        var spotDataStale = false;
+        var spotFallbackData = null;
+        var spotDataPromise = null;
+        var spotRefreshing = false;
+        function normalizeSpotData(d) {
+          if (!d) return null;
+          return (typeof d.length === "number") ? d : [d];
         }
-        /* 同じURLの取得は1回だけにし、結果（Promise）を共有する。
-           天気と日の出・日没で同じ地点を取る場合の二重取得もここで解消される。
-           失敗したURLはキャッシュから外し、次に開いたときは再取得できるようにする */
-        var omCache = {};
-        function fetchOM(loc, date) {
-          var url = omUrl(loc, date);
-          if (omCache[url]) return omCache[url];
-          var p = fetch(url).then(function (r) { if (!r.ok) throw new Error("http " + r.status); return r.json(); });
-          omCache[url] = p;
-          p.catch(function () { if (omCache[url] === p) delete omCache[url]; });
-          return p;
+        function spotLsLoad() {
+          try {
+            var raw = window.localStorage.getItem(SPOT_LS_PREFIX + jstParts(0).iso);
+            if (!raw) return null;
+            var o = JSON.parse(raw);
+            if (!o || !o.data) return null;
+            return o;
+          } catch (e) { return null; }
+        }
+        function spotLsStore(data) {
+          try {
+            window.localStorage.setItem(SPOT_LS_PREFIX + jstParts(0).iso, JSON.stringify({ t: Date.now(), data: data }));
+          } catch (e) {}
+        }
+        function fetchSpotData() {
+          if (spotDataPromise) return spotDataPromise;
+          var p;
+          if (window.__spotBoot) {
+            /* headで先行開始した取得を使い回す */
+            p = window.__spotBoot;
+            window.__spotBoot = null;
+          } else {
+            p = fetch(SPOT_API_URL).then(function (r) { if (!r.ok) throw new Error("http " + r.status); return r.json(); });
+          }
+          spotDataPromise = p.then(function (d) {
+            spotData = normalizeSpotData(d);
+            spotDataStale = false;
+            spotDataPromise = null;
+            spotHtmlCache = {};
+            spotLsStore(spotData);
+            return spotData;
+          }).catch(function (err) {
+            spotDataPromise = null;
+            throw err;
+          });
+          return spotDataPromise;
+        }
+        /* 最新データの確保。取得に失敗したら予備データ（30分超のlocalStorage）に切り替える */
+        function ensureSpotData() {
+          if (spotData && !spotDataStale) return Promise.resolve(spotData);
+          return fetchSpotData().catch(function (err) {
+            if (!spotData && spotFallbackData) {
+              spotData = spotFallbackData;
+              spotDataStale = true;
+              return spotData;
+            }
+            throw err;
+          });
+        }
+        /* キャッシュ表示中の裏での取り直し。成功したら最新で描き直し、失敗しても表示は維持する */
+        function refreshSpotInBackground() {
+          if (spotRefreshing) return;
+          spotRefreshing = true;
+          fetchSpotData().then(function () {
+            spotRefreshing = false;
+            loadAll();
+          }).catch(function () {
+            spotRefreshing = false;
+          });
         }
         /* 地点×日付ごとに描画済みHTMLを覚えておく。取得済みの組合せは
            「取得中…」を出さずに即時表示する（失敗したカードは覚えない） */
         var spotHtmlCache = {};
-        function hourIdx(h, hr) {
-          var key = (hr < 10 ? "0" : "") + hr;
-          for (var k = 0; k < h.time.length; k++) { if (h.time[k].slice(11, 13) === key) return k; }
+        /* 3日分の時系列から「その日のその時刻」の位置を探す */
+        function hourIdx(h, date, hr) {
+          var key = date + "T" + (hr < 10 ? "0" : "") + hr;
+          for (var k = 0; k < h.time.length; k++) { if (h.time[k].slice(0, 13) === key) return k; }
+          return -1;
+        }
+        function dayIdx(daily, date) {
+          for (var k = 0; k < daily.time.length; k++) { if (daily.time[k] === date) return k; }
           return -1;
         }
 
+        function buildSunHtml(pt, date) {
+          if (!pt || !pt.daily) return null;
+          var di = dayIdx(pt.daily, date);
+          if (di < 0) return null;
+          var rise = hm(pt.daily.sunrise[di]), set = hm(pt.daily.sunset[di]);
+          var daylight = Math.round((toMin(set) - toMin(rise)) / 60);
+          return "<div class='spot-sun-row'>" +
+              "<div class='spot-sun-cell'><div class='spot-lbl'>日の出</div><div class='spot-time'>" + rise + "</div></div>" +
+              "<div class='spot-sun-cell'><div class='spot-lbl'>日没</div><div class='spot-time'>" + set + "</div></div>" +
+            "</div>" +
+            "<div class='spot-sun-meta'><span>日照 約<b>" + daylight + "時間</b></span></div>";
+        }
         function loadSun() {
           var date = curDate;
-          var loc = curLoc();
           var idx = curLocIdx;
           var key = idx + "|" + date;
           var body = document.getElementById("spotSunBody");
@@ -3156,24 +3260,85 @@
             body.innerHTML = entry.sun;
             return Promise.resolve(true);
           }
+          if (spotData) {
+            var html = buildSunHtml(spotData[curLoc().sun], date);
+            if (html) {
+              var e = spotHtmlCache[key] || (spotHtmlCache[key] = {});
+              e.sun = html;
+              body.innerHTML = html;
+              /* キャッシュ由来の表示なら、裏で最新を取り直す */
+              if (spotDataStale) refreshSpotInBackground();
+              return Promise.resolve(true);
+            }
+            if (!spotDataStale) {
+              /* 最新データに対象日が無い場合は取得を繰り返さずエラー表示にする */
+              body.innerHTML = "<p class='spot-err'>取得できませんでした</p>";
+              return Promise.resolve(false);
+            }
+          }
           body.innerHTML = "<p class='spot-loading'>取得中…</p>";
-          return fetchOM(loc.sun, date).then(function (d) {
-            var rise = hm(d.daily.sunrise[0]), set = hm(d.daily.sunset[0]);
-            var daylight = Math.round((toMin(set) - toMin(rise)) / 60);
-            var html =
-              "<div class='spot-sun-row'>" +
-                "<div class='spot-sun-cell'><div class='spot-lbl'>日の出</div><div class='spot-time'>" + rise + "</div></div>" +
-                "<div class='spot-sun-cell'><div class='spot-lbl'>日没</div><div class='spot-time'>" + set + "</div></div>" +
-              "</div>" +
-              "<div class='spot-sun-meta'><span>日照 約<b>" + daylight + "時間</b></span></div>";
-            var e = spotHtmlCache[key] || (spotHtmlCache[key] = {});
-            e.sun = html;
-            if (curLocIdx === idx && curDate === date) body.innerHTML = html;
+          return ensureSpotData().then(function () {
+            loadAll();
             return true;
           }).catch(function () {
             if (curLocIdx === idx && curDate === date) body.innerHTML = "<p class='spot-err'>取得できませんでした</p>";
             return false;
           });
+        }
+
+        function buildMountainHtml(loc, date) {
+          var pt = spotData[loc.main];
+          if (!pt || !pt.hourly) return null;
+          var h = pt.hourly;
+
+          /* 6〜15時の最大風速・最低体感温度 */
+          var maxWind = null, minFeel = null;
+          for (var hr = 6; hr <= 15; hr++) {
+            var idx = hourIdx(h, date, hr);
+            if (idx < 0) continue;
+            var w = h.wind_speed_10m[idx], f = h.apparent_temperature[idx];
+            if (w !== null && w !== undefined && (maxWind === null || w > maxWind)) maxWind = w;
+            if (f !== null && f !== undefined && (minFeel === null || f < minFeel)) minFeel = f;
+          }
+          var windCls = "spot-stat";
+          if (maxWind !== null && maxWind >= 15) windCls += " danger";
+          else if (maxWind !== null && maxWind >= 10) windCls += " warn";
+
+          /* カード1：風速・最低体感（左＝最低体感温度、右＝最大風速） */
+          var summitHtml =
+            "<div class='spot-summit-row'>" +
+              "<div class='spot-stat'><div class='spot-lbl'>最低体感温度</div><div class='spot-val'>" + num(minFeel) + "<span class='spot-unit'> ℃</span></div></div>" +
+              "<div class='" + windCls + "'><div class='spot-lbl'>最大風速（6〜15時）</div><div class='spot-val'>" + num(maxWind, 1) + "<span class='spot-unit'> m/s</span></div></div>" +
+            "</div>" +
+            "<p class='spot-wind-note'>風は平均10m/sで歩きにくく、15m/sで歩行困難</p>";
+
+          /* カード2：天気（8・11・14時） */
+          var weatherHtml = "<div class='spot-points'>";
+          [8, 11, 14].forEach(function (hr2) {
+            var i2 = hourIdx(h, date, hr2);
+            if (i2 < 0) {
+              weatherHtml += "<div class='spot-point'><div class='spot-hr'>" + hr2 + "時</div><div class='spot-temp'>—</div></div>";
+              return;
+            }
+            weatherHtml += "<div class='spot-point'><div class='spot-hr'>" + hr2 + "時</div>" +
+              iconFor(h.weather_code[i2]) +
+              "<div class='spot-temp'>" + num(h.temperature_2m[i2]) + "℃</div>" +
+              "<div class='spot-row'>風 <b>" + num(h.wind_speed_10m[i2], 1) + "m/s</b></div>" +
+              "<div class='spot-row'>雪 <b>" + num(h.snowfall[i2], 1) + "cm</b></div></div>";
+          });
+          weatherHtml += "</div>";
+
+          /* 登山口：8時の気温1点（雌阿寒岳のみ）— 天気カードの末尾 */
+          if (loc.trail !== null && loc.trail !== undefined) {
+            var tpt = spotData[loc.trail];
+            if (tpt && tpt.hourly) {
+              var oi = hourIdx(tpt.hourly, date, 8);
+              var oTemp = oi >= 0 ? tpt.hourly.temperature_2m[oi] : null;
+              weatherHtml += "<p class='spot-trail'>登山口（雌阿寒温泉）8時 <b>" + num(oTemp) + "℃</b></p>";
+            }
+          }
+
+          return { summit: summitHtml, weather: weatherHtml };
         }
 
         function loadMountain() {
@@ -3189,64 +3354,29 @@
             weatherBody.innerHTML = entry.weather;
             return Promise.resolve(true);
           }
+          if (spotData) {
+            var built = buildMountainHtml(loc, date);
+            if (built) {
+              var e = spotHtmlCache[key] || (spotHtmlCache[key] = {});
+              e.summit = built.summit;
+              e.weather = built.weather;
+              summitBody.innerHTML = built.summit;
+              weatherBody.innerHTML = built.weather;
+              /* キャッシュ由来の表示なら、裏で最新を取り直す */
+              if (spotDataStale) refreshSpotInBackground();
+              return Promise.resolve(true);
+            }
+            if (!spotDataStale) {
+              /* 最新データに対象日が無い場合は取得を繰り返さずエラー表示にする */
+              summitBody.innerHTML = "<p class='spot-err'>取得できませんでした</p>";
+              weatherBody.innerHTML = "<p class='spot-err'>取得できませんでした</p>";
+              return Promise.resolve(false);
+            }
+          }
           summitBody.innerHTML = "<p class='spot-loading'>取得中…</p>";
           weatherBody.innerHTML = "<p class='spot-loading'>取得中…</p>";
-          var reqs = [fetchOM(loc.main, date)];
-          if (loc.trail) reqs.push(fetchOM(loc.trail, date));
-          return Promise.all(reqs).then(function (res) {
-            var h = res[0].hourly;
-
-            /* 6〜15時の最大風速・最低体感温度 */
-            var maxWind = null, minFeel = null;
-            for (var hr = 6; hr <= 15; hr++) {
-              var idx = hourIdx(h, hr);
-              if (idx < 0) continue;
-              var w = h.wind_speed_10m[idx], f = h.apparent_temperature[idx];
-              if (w !== null && w !== undefined && (maxWind === null || w > maxWind)) maxWind = w;
-              if (f !== null && f !== undefined && (minFeel === null || f < minFeel)) minFeel = f;
-            }
-            var windCls = "spot-stat";
-            if (maxWind !== null && maxWind >= 15) windCls += " danger";
-            else if (maxWind !== null && maxWind >= 10) windCls += " warn";
-
-            /* カード1：風速・最低体感（左＝最低体感温度、右＝最大風速） */
-            var summitHtml =
-              "<div class='spot-summit-row'>" +
-                "<div class='spot-stat'><div class='spot-lbl'>最低体感温度</div><div class='spot-val'>" + num(minFeel) + "<span class='spot-unit'> ℃</span></div></div>" +
-                "<div class='" + windCls + "'><div class='spot-lbl'>最大風速（6〜15時）</div><div class='spot-val'>" + num(maxWind, 1) + "<span class='spot-unit'> m/s</span></div></div>" +
-              "</div>" +
-              "<p class='spot-wind-note'>風は平均10m/sで歩きにくく、15m/sで歩行困難</p>";
-
-            /* カード2：天気（8・11・14時） */
-            var weatherHtml = "<div class='spot-points'>";
-            [8, 11, 14].forEach(function (hr2) {
-              var i2 = hourIdx(h, hr2);
-              if (i2 < 0) {
-                weatherHtml += "<div class='spot-point'><div class='spot-hr'>" + hr2 + "時</div><div class='spot-temp'>—</div></div>";
-                return;
-              }
-              weatherHtml += "<div class='spot-point'><div class='spot-hr'>" + hr2 + "時</div>" +
-                iconFor(h.weather_code[i2]) +
-                "<div class='spot-temp'>" + num(h.temperature_2m[i2]) + "℃</div>" +
-                "<div class='spot-row'>風 <b>" + num(h.wind_speed_10m[i2], 1) + "m/s</b></div>" +
-                "<div class='spot-row'>雪 <b>" + num(h.snowfall[i2], 1) + "cm</b></div></div>";
-            });
-            weatherHtml += "</div>";
-
-            /* 登山口：8時の気温1点（雌阿寒岳のみ）— 天気カードの末尾 */
-            if (loc.trail && res[1]) {
-              var oh = res[1].hourly, oi = hourIdx(oh, 8);
-              var oTemp = oi >= 0 ? oh.temperature_2m[oi] : null;
-              weatherHtml += "<p class='spot-trail'>登山口（雌阿寒温泉）8時 <b>" + num(oTemp) + "℃</b></p>";
-            }
-
-            var e = spotHtmlCache[key] || (spotHtmlCache[key] = {});
-            e.summit = summitHtml;
-            e.weather = weatherHtml;
-            if (curLocIdx === locIdx && curDate === date) {
-              summitBody.innerHTML = summitHtml;
-              weatherBody.innerHTML = weatherHtml;
-            }
+          return ensureSpotData().then(function () {
+            loadAll();
             return true;
           }).catch(function () {
             if (curLocIdx === locIdx && curDate === date) {
@@ -3261,6 +3391,20 @@
           if (curLocIdx < 0) return;
           Promise.all([loadMountain(), loadSun()]);
         }
+        /* 起動時：localStorageのデータが30分以内なら即表示用に読み込み（裏で取り直す）、
+           30分を超えていれば取得失敗時の予備として保持する */
+        (function initSpotCache() {
+          var o = spotLsLoad();
+          if (!o) return;
+          var data = normalizeSpotData(o.data);
+          if (!data) return;
+          if (Date.now() - (o.t || 0) <= SPOT_LS_TTL) {
+            spotData = data;
+            spotDataStale = true;
+          } else {
+            spotFallbackData = data;
+          }
+        })();
         loadAll();
       })();
     </script>
@@ -3403,26 +3547,26 @@
          ================================================================ -->
     <script>
     var TWEETS = [
-      { acct: "@cyan_onikiri", time: "12/10 07:00", text: "冬の風物詩 くしろ物産まつり 今年はシアンも出店しますでし 親子で楽しめるぬりえコーナーもあります", url: "https://x.com/cyan_onikiri/status/2130784554453762481" },
-      { acct: "@utamaru210", time: "12/10 06:58", text: "気温-13℃", url: "https://x.com/utamaru210/status/2130784050159976770" },
-      { acct: "@ssdfBkMzGZ2tbEQ", time: "12/10 06:56", text: "冬はあったかい鴨せいろ〜 鶴居のたまゆらさんにはなんとそばがきぜんざいがある！撮るのも忘れてたいらげてしまった", url: "https://x.com/ssdfBkMzGZ2tbEQ/status/2130783595354825033" },
-      { acct: "@kamakurajun", time: "12/10 06:56", text: "JR北海道の冬の観光列車「流氷物語号」が2027年シーズンから全車指定席に。網走～知床斜里間の運賃・料金は片道2,040円", url: "https://x.com/kamakurajun/status/2130783580368642079" },
-      { acct: "@okhotsknokaze", time: "12/10 06:55", text: "止別手前までノッチ入れっぱで走ってきたデクモさん 止別まできたは快晴 斜里の街から知床半島にかけてが雪の中心の模様", url: "https://x.com/okhotsknokaze/status/2130783518372577531" },
-      { acct: "@RAILWAY_YUIGA", time: "12/10 06:53", text: "案件局候補の帯広西二条局を訪問しました。お宝印あり。風景印あり。掲示なし。", url: "https://x.com/RAILWAY_YUIGA/status/2130783030981861690" },
-      { acct: "@hit4722", time: "12/10 06:53", text: "おはようございます。今朝は晴れて厳しい冷え込みとなりました。今朝の最低気温マイナス１３・９℃まで下がりました。予想最高気温マイナス４℃", url: "https://x.com/hit4722/status/2130782990418739570" },
-      { acct: "@seiranntesigoto", time: "12/10 06:52", text: "朝焼けは穏やかなのに真冬日予報です。寒い おはようございます 昨日の縫合傷は爆睡出来る程度の痛みでした", url: "https://x.com/seiranntesigoto/status/2130782702093975702" },
-      { acct: "@hiro_itohchan", time: "12/10 06:49", text: "おはようございます。今朝も雪が積もりました。今日もいい１日をお過ごしください。", url: "https://x.com/hiro_itohchan/status/2130781888218558532" },
-      { acct: "@mizuradi", time: "12/10 06:42", text: "今朝の帯広は-10℃を下回りかなり厳しい朝に。この時期の帯広だと最低気温は-8℃前後とのことなので今朝はかなり冷えている", url: "https://x.com/mizuradi/status/2130780166138007660" },
-      { acct: "@Yukinbo_0946Ezo", time: "12/10 06:41", text: "12/10 今朝の帯広西5条通り南方向 外気温-13.9℃と予報通りですね 帯広でも郊外では更に-5℃くらい低いから-18℃かも？", url: "https://x.com/Yukinbo_0946Ezo/status/2130779989683691955" },
-      { acct: "@nanamama946", time: "12/10 06:40", text: "冷え込みました 明日明後日は雪マーク 今シーズンは雪が多いのかな 明日有給取って正解", url: "https://x.com/nanamama946/status/2130779747378778196" },
-      { acct: "@CHEP_MAN", time: "12/10 06:28", text: "おっきてるよ〜 おはようございます〜 今朝の知床は…曇り空ですね またまたサラッと雪積もってる はぁ〜朝からやるの？？", url: "https://x.com/CHEP_MAN/status/2130776541693194684" },
-      { acct: "@maco300325", time: "12/10 06:24", text: "釧路市内－10℃→－3℃ 晴れでも真冬日です放射冷却ナントカで積雪溶けそうもなし。寒さに伴い火事も増加", url: "https://x.com/maco300325/status/2130775521160220886" },
-      { acct: "@yachiyoyh", time: "12/10 06:23", text: "快晴！！かなり冷えています", url: "https://x.com/yachiyoyh/status/2130775488520175693" },
-      { acct: "@enavihokkaido", time: "12/09 17:21", text: "【中標津】食育事例発表会 in 根室 1月14日14:10〜15:40", url: "https://x.com/enavihokkaido/status/2130578478454235367" },
-      { acct: "@aogiri_yuzuru", time: "12/09 17:15", text: "十勝は道内の他の地域と比較して雪の頻度は少ないが、たまにの雪が大雪になりがち", url: "https://x.com/aogiri_yuzuru/status/2130577084695413231" },
-      { acct: "@wakasagi_info", time: "12/09 17:09", text: "【阿寒湖】「あいすランド阿寒」は2027年1/15〜3/31。氷の状態で変わる予定", url: "https://x.com/wakasagi_info/status/2130575430793281715" },
-      { acct: "@nemuro_engeki", time: "12/09 17:05", text: "根室も一昨日くらいにまぁまぁ雪が積もりました。やや澄み渡った冬の青空が広がっていました", url: "https://x.com/nemuro_engeki/status/2130574434209804787" },
-      { acct: "@aya_710", time: "12/09 16:57", text: "【11月21日～12月13日】十勝の書道作品が集結！収蔵美術作品展「十勝の書に触れて」", url: "https://x.com/aya_710/status/2130572592822337648" }
+      { acct: "@fgo56306873", time: "12/10 17:27", text: "曜日の都合で日にちは当日に合わせられませんでしたが、12月12日（土）に帯広競馬場でくおんちゃんのお誕生日お祝いレースが開催されます！！", url: "https://x.com/fgo56306873/status/2130942441901658135" },
+      { acct: "@hikikomori16HPB", time: "12/10 17:07", text: "今日そちらも寒いのね釧路日中もマイナス3度だったよ失敗してもまた挑戦成長の証だね", url: "https://x.com/hikikomori16HPB/status/2130937499212247075" },
+      { acct: "@85naka", time: "12/10 17:04", text: "登山靴だとちょっと現地で過ごしにくいかもですねやはり、スニーカーか。なるべく駐車場の歩行通路の出入口近くに停めて、ぴゃ！と行くのが良さそうですね", url: "https://x.com/85naka/status/2130936701724029331" },
+      { acct: "@yado_memo_jp", time: "12/10 17:03", text: "タンチョウの見方で、泊まる宿が変わります。・村に泊まって早朝のねぐらへ×つるいむら湿原温泉ホテル・観察のあと阿寒湖へ×あかん遊久の里 鶴雅", url: "https://x.com/yado_memo_jp/status/2130936428691378325" },
+      { acct: "@e4kd7QFqfuTyYVl", time: "12/10 17:03", text: "釧路、オーベルジュルマンサ今年もオオワシが来てくれました。", url: "https://x.com/e4kd7QFqfuTyYVl/status/2130936534320980338" },
+      { acct: "@DatamationTake", time: "12/10 17:03", text: "自分が何を好きなのか１年が終わろうとしている今だからこそ考えてみようとそう思った時にまず浮かぶのはポテサラこれは間違いない", url: "https://x.com/DatamationTake/status/2130936496777826584" },
+      { acct: "@mmm511030", time: "12/10 17:02", text: "これからもっと寒くなる地域です笑私も無理笑釧路は今朝−10℃でした笑", url: "https://x.com/mmm511030/status/2130936139163038098" },
+      { acct: "@iomante946", time: "12/10 17:01", text: "今年に入ってから、いや、去年あたりからかな。釧路地域が、いつか世界から憧れられる場所になるような気がしてる。釧路市だけじゃなく、この地域全体が", url: "https://x.com/iomante946/status/2130936019004653599" },
+      { acct: "@akan_masakun", time: "12/10 17:00", text: "ひがし北海道・阿寒の「むすびばシェアハウス」ルームツアー①みんなで使う場所を紹介します！玄関・リビング・ダイニング・キッチン・お風呂・", url: "https://x.com/akan_masakun/status/2130935558415479202" },
+      { acct: "@shouchan_2021", time: "12/10 16:38", text: "紅鮭の飯寿司数量限定でプロフィールに貼っているサイトより数量限定で販売してます。店舗販売は阿寒町のさかなや昆布森のみとなります。", url: "https://x.com/shouchan_2021/status/2130930040233943304" },
+      { acct: "@mu_ra_sa_ki_", time: "12/10 16:26", text: "シュクレシュークリーム、3時から販売で15分前に並んだら前に15人くらい開店後も割と時間かかって結局30分ちょい並んだクッキー生地、厚くも薄くもなく", url: "https://x.com/mu_ra_sa_ki_/status/2130927117089349938" },
+      { acct: "@shigesan1975jp", time: "12/10 16:21", text: "今日も、お疲れ様でした現在-2℃。今夜は-11℃迄で、下がる予報日中は晴れましたが、夕刻から雲優勢へまた、一日中氷点下と寒い体感夜は、極寒", url: "https://x.com/shigesan1975jp/status/2130925824966889484" },
+      { acct: "@w11519017", time: "12/10 15:56", text: "霧の摩周湖笑寒い雪にならんかなー笑今日は寒いから鍋だな", url: "https://x.com/w11519017/status/2130919645041635526" },
+      { acct: "@iktksi", time: "12/10 15:38", text: "ヒメマスもう阿寒湖じゃ取れない上に高級品らしいからkrusもう食べられないよ貧乏人だから", url: "https://x.com/iktksi/status/2130914983785734563" },
+      { acct: "@itahiroya", time: "12/10 15:24", text: "鶴居村役場に間も無く新しいワーク(交流)スペースがOPENしますよー！", url: "https://x.com/itahiroya/status/2130911483181862991" },
+      { acct: "@iktksi", time: "12/10 14:41", text: "krusとkdkr部長連れて阿寒湖まだ凍ってないよーめちゃ寒いよー", url: "https://x.com/iktksi/status/2130900808262947198" },
+      { acct: "@Kazane1313", time: "12/10 13:39", text: "今日は早起きして鶴居村の音羽橋でタンチョウさんを観に行ってきました。マイナス16度で寒かったよー写真いっぱい撮れて満足", url: "https://x.com/Kazane1313/status/2130885108551016730" },
+      { acct: "@tsurui_love", time: "12/10 13:01", text: "今朝は今シーズン一の冷え込みで、車の温度計で-20℃でした！数カ所丹頂のねぐらを見ましたが居らず、結局はタンチョウのねぐらの撮影のメッカ、雪裡川", url: "https://x.com/tsurui_love/status/2130875567419560005" },
+      { acct: "@ITKsalmon", time: "12/10 12:55", text: "冬の川を泳ぐサケ。川底に横たわる瀕死のメスはかつての仲間かライバルか、はたまた共に産卵したパートナーか。", url: "https://x.com/ITKsalmon/status/2130874059609305393" },
+      { acct: "@official_tomoni", time: "12/10 12:42", text: "知床／斜里町／ランチ／カレー本日より、知床ごはんtomoniの日替わりメニューに「牛すじカレー」が登場！", url: "https://x.com/official_tomoni/status/2130870844985594123" }
     ];
     </script>
     <!-- ================================================================
@@ -3431,40 +3575,40 @@
     <script>
     var KITA_KEYWORD_TWEETS = {
       akandake: [
-        { acct: "@Nikkotakatoshi", time: "12/10 06:25", text: "ライブカメラ：雌阿寒岳も雪景色。", url: "https://x.com/Nikkotakatoshi/status/2130775812945420710" },
-        { acct: "@kentu_24", time: "12/09 06:43", text: "道端に落ちてる空き缶。一度見つけると、妙に気になりません？だったら今日は、一つだけ拾ってみようかな", url: "https://x.com/kentu_24/status/2130417887395401876" },
-        { acct: "@Toru_Imai_419", time: "12/08 20:27", text: "釧路市 過去写真 噴火する雌阿寒岳を背にHACのATR到着", url: "https://x.com/Toru_Imai_419/status/2130263011143389583" },
-        { acct: "@miyazakibb", time: "12/08 16:01", text: "雌阿寒岳では、４日に噴火予報を発表し、噴火警戒レベルを２（火口周辺規制）から１（活火山であることに留意）に引き下げました。", url: "https://x.com/miyazakibb/status/2130195949221982465" },
-        { acct: "@mirai_judas", time: "12/08 12:57", text: "北海道が断然良かった。大雪高原温泉の紅葉・苔の洞門・黒岳・雌阿寒岳・旭岳・尾岱沼・斜里岳・羅臼湖・摩周湖・オンネトー等見所が多かった。", url: "https://x.com/mirai_judas/status/2130149758320980206" },
-        { acct: "@KiichiKawamura", time: "12/07 17:48", text: "2026/12/06 雌阿寒岳", url: "https://x.com/KiichiKawamura/status/2129860682304897231" },
-        { acct: "@IWAWO13", time: "12/07 08:58", text: "オイナ民芸店や阿寒湖アイヌコタン、雄阿寒岳、雪景色や15cmの積雪、育ちつつあるつららまで。阿寒湖の今の冬景色を写真とともにお届けします。", url: "https://x.com/IWAWO13/status/2129727304947712228" },
-        { acct: "@aioutaou", time: "12/07 07:40", text: "雌阿寒岳噴火を想定、避難や救命救急学ぶ 9日に講習会", url: "https://x.com/aioutaou/status/2129707550086189374" },
-        { acct: "@michikusa015", time: "12/07 06:48", text: "雌阿寒岳、雄阿寒岳のお姿確認！いい日だ", url: "https://x.com/michikusa015/status/2129694432840835196" },
-        { acct: "@creco", time: "12/06 19:00", text: "雌阿寒岳の山頂から、雲海に浮かぶ雄阿寒岳（2018年9月）", url: "https://x.com/creco/status/2129516204285198500" }
+      { acct: "@onigiri_kun", time: "12/10 11:38", text: "先月行ったばかりだけど、土曜日は雌阿寒岳に行こうかしら？オンネトーのアイスバブルは雪が積もって厳しいみたい", url: "https://x.com/onigiri_kun/status/2130854528094437624" },
+      { acct: "@sapporolife2021", time: "12/10 11:26", text: "2026年の北海道でGoogle検索が急上昇したワードランキング5シャチ（6月）知床・羅臼沖で白いシャチが目撃4ジェイ・アール北海道バス 運行状況", url: "https://x.com/sapporolife2021/status/2130851494421258748" },
+      { acct: "@Nikkotakatoshi", time: "12/10 06:25", text: "ライブカメラ：雌阿寒岳も雪景色。", url: "https://x.com/Nikkotakatoshi/status/2130775812945420710" },
+      { acct: "@kentu_24", time: "12/09 06:43", text: "道端に落ちてる空き缶。一度見つけると、妙に気になりません？だったら今日は、一つだけ拾ってみようかな", url: "https://x.com/kentu_24/status/2130417887395401876" },
+      { acct: "@Toru_Imai_419", time: "12/08 20:27", text: "釧路市 過去写真 噴火する雌阿寒岳を背にHACのATR到着", url: "https://x.com/Toru_Imai_419/status/2130263011143389583" },
+      { acct: "@miyazakibb", time: "12/08 16:01", text: "雌阿寒岳では、４日に噴火予報を発表し、噴火警戒レベルを２（火口周辺規制）から１（活火山であることに留意）に引き下げました。", url: "https://x.com/miyazakibb/status/2130195949221982465" },
+      { acct: "@mirai_judas", time: "12/08 12:57", text: "北海道が断然良かった。大雪高原温泉の紅葉・苔の洞門・黒岳・雌阿寒岳・旭岳・尾岱沼・斜里岳・羅臼湖・摩周湖・オンネトー等見所が多かった。", url: "https://x.com/mirai_judas/status/2130149758320980206" },
+      { acct: "@KiichiKawamura", time: "12/07 17:48", text: "2026/12/06 雌阿寒岳", url: "https://x.com/KiichiKawamura/status/2129860682304897231" },
+      { acct: "@IWAWO13", time: "12/07 08:58", text: "オイナ民芸店や阿寒湖アイヌコタン、雄阿寒岳、雪景色や15cmの積雪、育ちつつあるつららまで。阿寒湖の今の冬景色を写真とともにお届けします。", url: "https://x.com/IWAWO13/status/2129727304947712228" },
+      { acct: "@aioutaou", time: "12/07 07:40", text: "雌阿寒岳噴火を想定、避難や救命救急学ぶ 9日に講習会", url: "https://x.com/aioutaou/status/2129707550086189374" }
       ],
       akan: [
+      { acct: "@yado_memo_jp", time: "12/10 17:03", text: "タンチョウの見方で、泊まる宿が変わります。・村に泊まって早朝のねぐらへ×つるいむら湿原温泉ホテル・観察のあと阿寒湖へ×あかん遊久の里 鶴雅", url: "https://x.com/yado_memo_jp/status/2130936428691378325" },
+      { acct: "@akan_masakun", time: "12/10 17:00", text: "ひがし北海道・阿寒の「むすびばシェアハウス」ルームツアー①みんなで使う場所を紹介します！玄関・リビング・ダイニング・キッチン・お風呂・", url: "https://x.com/akan_masakun/status/2130935558415479202" },
+      { acct: "@shouchan_2021", time: "12/10 16:38", text: "紅鮭の飯寿司数量限定でプロフィールに貼っているサイトより数量限定で販売してます。店舗販売は阿寒町のさかなや昆布森のみとなります。", url: "https://x.com/shouchan_2021/status/2130930040233943304" },
+      { acct: "@mu_ra_sa_ki_", time: "12/10 16:26", text: "シュクレシュークリーム、3時から販売で15分前に並んだら前に15人くらい開店後も割と時間かかって結局30分ちょい並んだクッキー生地、厚くも薄くもなく", url: "https://x.com/mu_ra_sa_ki_/status/2130927117089349938" },
+      { acct: "@iktksi", time: "12/10 15:38", text: "ヒメマスもう阿寒湖じゃ取れない上に高級品らしいからkrusもう食べられないよ貧乏人だから", url: "https://x.com/iktksi/status/2130914983785734563" },
+      { acct: "@iktksi", time: "12/10 14:41", text: "krusとkdkr部長連れて阿寒湖まだ凍ってないよーめちゃ寒いよー", url: "https://x.com/iktksi/status/2130900808262947198" },
+      { acct: "@tackie_ver30", time: "12/10 12:33", text: "今日も蕎麦（笑）阿寒湖温泉には、蕎麦屋が2店あって、オーソドックスな百味庵さんと、わかさぎの美味しい奈辺久さん。", url: "https://x.com/tackie_ver30/status/2130868548771934287" },
+      { acct: "@minoruokada71", time: "12/10 10:53", text: "阿寒の森間伐材アート展 2日目昨日はたくさんのご来場ありがとうございました！本日もよろしくお願いします12/9-12/17 10:00-17:00", url: "https://x.com/minoruokada71/status/2130843271236890832" },
       { acct: "@doshinweb", time: "12/10 00:05", text: "「ガソリンスタンド維持支援」阿寒地区選定　国事業モデルに　北海道唯一", url: "https://x.com/doshinweb/status/2130680136454537235" },
-      { acct: "@yusuke_lottefan", time: "12/09 23:31", text: "阿寒湖 静かな湖畔に透明度抜群の水質と水面に反射した空が見れたり、とても綺麗な湖で最高でした", url: "https://x.com/yusuke_lottefan/status/2130671643110596890" },
-      { acct: "@wakasagi_info", time: "12/09 17:09", text: "【阿寒湖】「あいすランド阿寒」は2027年1/15〜3/31。氷の状態で変わる予定", url: "https://x.com/wakasagi_info/status/2130575430793281715" },
-      { acct: "@Lion_de_maido", time: "12/09 13:57", text: "夕方以降に阿寒湖や弟子屈あたり走ると当たり屋シカどもが目一杯", url: "https://x.com/Lion_de_maido/status/2130527356800696512" },
-      { acct: "@saitaman_xjr", time: "12/09 13:43", text: "我が家のペットである阿寒湖のマリモちゃん、最近マリモの周りに気泡がついてる", url: "https://x.com/saitaman_xjr/status/2130523723224813775" },
-      { acct: "@minoruokada71", time: "12/09 13:04", text: "阿寒の森間伐材アート展開催中！12/9-12/17、釧路市生涯学習センターまなぼっと1F市民展示ホール", url: "https://x.com/minoruokada71/status/2130513982993862816" },
-      { acct: "@pamyurin_ogawa", time: "12/09 11:34", text: "【阿寒湖アイヌシアターイコロ】阿寒湖アイヌコタンの坂の上にある、アイヌ民族舞踏専用の劇場", url: "https://x.com/pamyurin_ogawa/status/2130491339720823116" },
-      { acct: "@IWAWO13", time: "12/09 11:27", text: "阿寒湖アイヌコタンの店先で、関西出身のお客さんから「兄ちゃん、関西弁下手やな」と言われた話", url: "https://x.com/IWAWO13/status/2130489528993681831" },
-      { acct: "@pamyurin_ogawa", time: "12/09 11:20", text: "北海道釧路市阿寒湖温泉にある、約120〜130人のアイヌ民族を中心とする人々が暮らす北海道内有数のコタン", url: "https://x.com/pamyurin_ogawa/status/2130487761589399933" },
-      { acct: "@aioutaou", time: "12/09 07:58", text: "12月9日 釧路管内の今日のお天気と夕日時刻 北部 曇りのち晴れ 中部 南部 ともに 曇り", url: "https://x.com/aioutaou/status/2130436930173345938" }
+      { acct: "@yusuke_lottefan", time: "12/09 23:31", text: "阿寒湖 静かな湖畔に透明度抜群の水質と水面に反射した空が見れたり、とても綺麗な湖で最高でした", url: "https://x.com/yusuke_lottefan/status/2130671643110596890" }
       ],
       kushiro: [
-      { acct: "@utamaru210", time: "12/10 06:58", text: "気温-13℃", url: "https://x.com/utamaru210/status/2130784050159976770" },
-      { acct: "@seiranntesigoto", time: "12/10 06:52", text: "朝焼けは穏やかなのに真冬日予報です。寒い おはようございます 昨日の縫合傷は爆睡出来る程度の痛みでした", url: "https://x.com/seiranntesigoto/status/2130782702093975702" },
-      { acct: "@hiro_itohchan", time: "12/10 06:49", text: "おはようございます。今朝も雪が積もりました。今日もいい１日をお過ごしください。", url: "https://x.com/hiro_itohchan/status/2130781888218558532" },
-      { acct: "@nanamama946", time: "12/10 06:40", text: "冷え込みました 明日明後日は雪マーク 今シーズンは雪が多いのかな 明日有給取って正解", url: "https://x.com/nanamama946/status/2130779747378778196" },
-      { acct: "@fm946", time: "12/10 06:36", text: "おはようございます！ムラタヨウヘイです 午前6時の気温-9.8度 鼻毛も凍る寒さ 陸別では-21度を記録しています", url: "https://x.com/fm946/status/2130778692083462592" },
-      { acct: "@maco300325", time: "12/10 06:24", text: "釧路市内－10℃→－3℃ 晴れでも真冬日です放射冷却ナントカで積雪溶けそうもなし。寒さに伴い火事も増加", url: "https://x.com/maco300325/status/2130775521160220886" },
-      { acct: "@raptor_biomed", time: "12/09 16:47", text: "昨晩、列車事故に遭ったオオワシの幼鳥を道北からリレーで搬送しました", url: "https://x.com/raptor_biomed/status/2130570024645779633" },
-      { acct: "@yurutakeshiZ", time: "12/09 16:11", text: "え？また雪？もういいってば", url: "https://x.com/yurutakeshiZ/status/2130561057370624419" },
-      { acct: "@emogram_sankei", time: "12/09 15:55", text: "釧路市動物園のホッキョクグマ「マルル」が今シーズン初の積雪ではしゃぐ様子", url: "https://x.com/emogram_sankei/status/2130556802681258440" },
-      { acct: "@shitsugenonsen", time: "12/09 15:51", text: "これぞ「The 鶴居村‼」の季節になりました‼", url: "https://x.com/shitsugenonsen/status/2130555868240613552" }
+      { acct: "@hikikomori16HPB", time: "12/10 17:07", text: "今日そちらも寒いのね釧路日中もマイナス3度だったよ失敗してもまた挑戦成長の証だね", url: "https://x.com/hikikomori16HPB/status/2130937499212247075" },
+      { acct: "@85naka", time: "12/10 17:04", text: "登山靴だとちょっと現地で過ごしにくいかもですねやはり、スニーカーか。なるべく駐車場の歩行通路の出入口近くに停めて、ぴゃ！と行くのが良さそうですね", url: "https://x.com/85naka/status/2130936701724029331" },
+      { acct: "@yado_memo_jp", time: "12/10 17:03", text: "タンチョウの見方で、泊まる宿が変わります。・村に泊まって早朝のねぐらへ×つるいむら湿原温泉ホテル・観察のあと阿寒湖へ×あかん遊久の里 鶴雅", url: "https://x.com/yado_memo_jp/status/2130936428691378325" },
+      { acct: "@mmm511030", time: "12/10 17:02", text: "これからもっと寒くなる地域です笑私も無理笑釧路は今朝−10℃でした笑", url: "https://x.com/mmm511030/status/2130936139163038098" },
+      { acct: "@iomante946", time: "12/10 17:01", text: "今年に入ってから、いや、去年あたりからかな。釧路地域が、いつか世界から憧れられる場所になるような気がしてる。釧路市だけじゃなく、この地域全体が", url: "https://x.com/iomante946/status/2130936019004653599" },
+      { acct: "@shigesan1975jp", time: "12/10 16:21", text: "今日も、お疲れ様でした現在-2℃。今夜は-11℃迄で、下がる予報日中は晴れましたが、夕刻から雲優勢へまた、一日中氷点下と寒い体感夜は、極寒", url: "https://x.com/shigesan1975jp/status/2130925824966889484" },
+      { acct: "@Kazane1313", time: "12/10 13:39", text: "今日は早起きして鶴居村の音羽橋でタンチョウさんを観に行ってきました。マイナス16度で寒かったよー写真いっぱい撮れて満足", url: "https://x.com/Kazane1313/status/2130885108551016730" },
+      { acct: "@tsurui_love", time: "12/10 13:01", text: "今朝は今シーズン一の冷え込みで、車の温度計で-20℃でした！数カ所丹頂のねぐらを見ましたが居らず、結局はタンチョウのねぐらの撮影のメッカ、雪裡川", url: "https://x.com/tsurui_love/status/2130875567419560005" },
+      { acct: "@shitsugenonsen", time: "12/10 11:45", text: "本日のサウナアロマはキンモクセイです。とってもフルーティーで癒されますよ‼鶴居村の本日の最低気温は今季最低の-14℃‼真冬日になりそうです", url: "https://x.com/shitsugenonsen/status/2130856404877705599" },
+      { acct: "@utamaru210", time: "12/10 06:58", text: "気温-13℃", url: "https://x.com/utamaru210/status/2130784050159976770" }
       ]
     };
     </script>
