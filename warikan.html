@@ -7,10 +7,9 @@
 <title>割り勘メモ | 道東旅</title>
 <style>
   *{box-sizing:border-box}
-  body{margin:0;font-family:system-ui,-apple-system,"Hiragino Sans",sans-serif;background:#f4f7f9;color:#102a43}
+  body{margin:0;font-family:system-ui,-apple-system,"Hiragino Sans",sans-serif;background:#f4f7f9;color:#102a43;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
   header{background:#0b3556;color:#fff;padding:20px 16px}
   header h1{margin:0;font-size:22px}
-  header p{margin:6px 0 0;opacity:.85;font-size:13px}
   main{max-width:640px;margin:0 auto;padding:16px}
   .card{background:#fff;border:1px solid #d9e2ec;border-radius:16px;padding:16px;margin-bottom:16px}
   label{font-size:13px;color:#486581;display:block;margin:10px 0 4px}
@@ -22,37 +21,45 @@
   .row:last-child{border-bottom:0}
   .muted{color:#627d98;font-size:13px}
   .total{font-size:20px;font-weight:700}
-  .del{color:#b42318;font-size:13px;background:none;border:0;width:auto;margin:0;padding:4px}
+  .del{color:#b42318;font-size:13px;background:none;border:0;width:auto;margin:0;padding:8px 4px;min-height:36px}
   h2{font-size:17px;margin:0 0 8px}
-  .checks{display:flex;gap:8px;margin-top:4px}
-  .checks label{flex:1;margin:0;display:flex;align-items:center;justify-content:center;gap:6px;padding:11px 0;border:1px solid #bcccdc;border-radius:10px;font-size:15px;color:#102a43;background:#fff;cursor:pointer}
-  .checks input{width:auto;margin:0}
+  .checks{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+  .checks label{flex:1 1 22%;min-width:0;margin:0;display:flex;align-items:center;justify-content:center;gap:6px;padding:11px 4px;border:1px solid #bcccdc;border-radius:10px;font-size:15px;color:#102a43;background:#fff;cursor:pointer;overflow-wrap:anywhere;text-align:center}
+  .checks input{width:auto;margin:0;flex:0 0 auto}
   .checks label:has(input:checked){background:#e6eef5;border-color:#0b6fa4;font-weight:700}
+  .checks.disabled{opacity:.45}
+  .checks.disabled label{cursor:default}
+  .shares{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+  .shares .share{flex:1 1 22%;min-width:0}
+  .shares .share span{display:block;font-size:14px;margin-bottom:4px;text-align:center;overflow-wrap:anywhere}
+  .shares input{padding:11px 6px;text-align:right}
+  dialog{border:1px solid #d9e2ec;border-radius:16px;padding:20px;max-width:min(340px,calc(100vw - 32px));color:#102a43;font-family:inherit}
+  dialog::backdrop{background:rgba(16,42,67,.45)}
+  dialog p{margin:0 0 4px;font-size:15px;line-height:1.6}
+  dialog .dialog-buttons{display:flex;gap:8px}
+  dialog .dialog-buttons button{flex:1;white-space:nowrap;font-size:15px;padding:12px 6px}
+  #members-dialog{width:min(360px,calc(100vw - 32px));max-width:min(360px,calc(100vw - 32px))}
+  .member-row{display:flex;gap:8px;align-items:center;margin-top:8px}
+  .member-row input{flex:1;min-width:0}
+  .member-row .remove{flex:0 0 44px;width:44px;margin:0;padding:11px 0;background:#e6eef5;color:#b42318;font-size:18px;line-height:1}
+  #add-person{margin-top:10px}
+  #members-error{color:#b42318;font-size:14px;margin-top:10px;display:none}
 </style>
 </head>
 <body>
-<header><h1>割り勘メモ</h1><p>道東旅 2026/12/18〜21 ・ ひろ／りほ／あん</p></header>
+<header><h1>割り勘メモ</h1></header>
 <main>
-  <section class="card">
-    <h2>精算サマリー</h2>
-    <div class="row"><span>合計</span><span class="total" id="total">読み込み中…</span></div>
-    <div id="balances" class="muted" style="margin-top:8px;line-height:1.9"></div>
-  </section>
-
   <section class="card">
     <h2>支出を追加</h2>
     <label>内容</label><input id="title" placeholder="例：レンタカー ガソリン代">
-    <label>金額（円）</label><input id="amount" type="number" inputmode="numeric" min="1" placeholder="例：9000">
+    <label>金額（円）</label><input id="amount" type="number" inputmode="numeric" min="1" max="10000000" placeholder="例：9000">
     <label>立て替えた人</label>
-    <select id="payer"><option>ひろ</option><option>りほ</option><option>あん</option></select>
+    <div class="checks" id="payer-checks"></div>
     <label>割り勘する人（外すとその人は負担なし）</label>
-    <div class="checks" id="participants">
-      <label><input type="checkbox" value="ひろ" checked>ひろ</label>
-      <label><input type="checkbox" value="りほ" checked>りほ</label>
-      <label><input type="checkbox" value="あん" checked>あん</label>
-    </div>
-    <button id="add">追加する</button>
-    <button class="sub" id="clear">全部消す</button>
+    <div class="checks" id="participants"></div>
+    <label>緩急つけちゃう？（空欄なら均等割り）</label>
+    <div class="shares" id="shares"></div>
+    <button id="add" disabled>追加する</button>
   </section>
 
   <section class="card">
@@ -64,86 +71,532 @@
     <h2>最終精算：誰が誰にいくら払うか</h2>
     <div id="settlements"><p class="muted">支出を追加すると、ここに自動で表示されます</p></div>
   </section>
+
+  <section class="card">
+    <h2>精算サマリー</h2>
+    <div class="row"><span>合計</span><span class="total" id="total">読み込み中…</span></div>
+    <div id="balances" class="muted" style="margin-top:8px;line-height:1.9"></div>
+  </section>
+
+  <button class="sub" id="edit-members" style="margin-top:2px" disabled>名前と人数を変更</button>
+  <button class="sub" id="reset" disabled>全てリセット</button>
 </main>
+<dialog id="notice">
+  <p id="notice-text"></p>
+  <div class="dialog-buttons">
+    <button class="sub" id="notice-cancel">キャンセル</button>
+    <button id="notice-ok">OK</button>
+  </div>
+</dialog>
+<dialog id="members-dialog">
+  <h2>名前と人数を変更</h2>
+  <div id="member-rows"></div>
+  <button class="sub" id="add-person" type="button">人を追加</button>
+  <p id="members-error"></p>
+  <div class="dialog-buttons">
+    <button class="sub" id="members-cancel" type="button">やめる</button>
+    <button id="members-save" type="button">保存する</button>
+  </div>
+</dialog>
 <script>
 const SUPABASE_URL='https://ebxxwmljikmrapvoahdr.supabase.co';
 const SUPABASE_KEY='sb_publishable_AiXR3mjxb-T79bK853hGmw_eVxLBlIb';
 const API=SUPABASE_URL+'/rest/v1/expenses';
 const HEADERS={'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'};
-const members=['ひろ','りほ','あん'];
+const DEFAULT_MEMBERS=['ひろ','りほ','あん'];
+const CONFIG_PREFIX='__members__:';
+let members=DEFAULT_MEMBERS.slice();
 let items=[];
+let rawExpenses=[];
+let configIds=[];
+let formKey='';
+let membersAtOpen=members.slice();
+let initialLoaded=false;
+let loadSeq=0;
+let pendingRename=null;
+const MAX_AMOUNT=10000000;
 const yen=n=>Math.round(n).toLocaleString('ja-JP')+'円';
-// 割り勘対象はタイトル末尾の「（ひろ・りほで割り勘）」で保持。無ければ全員。
-function parseItem(i){
-  const m=i.title.match(/^(.*)（([ひろりほあん・]+)で割り勘）$/);
-  if(!m) return {id:i.id,title:i.title,amount:i.amount,payer:i.payer,who:members.slice()};
-  const who=m[2].split('・').filter(n=>members.includes(n));
-  return {id:i.id,title:m[1],amount:i.amount,payer:i.payer,who:who.length?who:members.slice()};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// スペース内では alert/confirm が使えないため、同じ文言をページ内ダイアログで出す
+function showNotice(message,{confirm=false,okLabel='OK',cancelLabel='キャンセル'}={}){
+  return new Promise(resolve=>{
+    const dlg=document.getElementById('notice');
+    document.getElementById('notice-text').textContent=message;
+    document.getElementById('notice-ok').textContent=okLabel;
+    document.getElementById('notice-cancel').textContent=cancelLabel;
+    document.getElementById('notice-cancel').style.display=confirm?'':'none';
+    const done=value=>{dlg.close();resolve(value);};
+    document.getElementById('notice-ok').onclick=()=>done(true);
+    document.getElementById('notice-cancel').onclick=()=>done(false);
+    dlg.oncancel=()=>resolve(false);
+    dlg.showModal();
+  });
 }
-async function load(){
-  try{
-    const res=await fetch(API+'?select=*&order=created_at.desc',{headers:HEADERS});
-    if(!res.ok) throw new Error('load failed');
-    items=(await res.json()).map(parseItem);
-  }catch(e){
-    document.getElementById('list').innerHTML='<p class="muted">読み込みに失敗しました。電波の良いところで開き直してください。</p>';
+// 割り勘対象はタイトル末尾で保持：「（名前・名前で割り勘）」は人数指定、
+// 「（名前金額・名前金額で割り勘）」は金額指定。付記なしは現在のメンバー全員で均等。
+function parseSuffix(title){
+  const m=title.match(/^(.*)（([^（）]+)で割り勘）$/);
+  if(!m) return null;
+  const parts=m[2].split('・').map(s=>s.trim()).filter(Boolean);
+  if(!parts.length) return null;
+  if(parts.every(p=>/^(.+?)(\d+)$/.test(p))){
+    return {base:m[1],type:'shares',entries:parts.map(p=>{
+      const q=p.match(/^(.+?)(\d+)$/);
+      return {name:q[1],amount:parseInt(q[2],10)};
+    })};
+  }
+  return {base:m[1],type:'who',entries:parts.map(name=>({name}))};
+}
+function parseItem(i){
+  const s=parseSuffix(i.title);
+  if(!s) return {id:i.id,title:i.title,amount:i.amount,payer:i.payer,who:members.slice(),shares:null};
+  if(s.type==='shares'){
+    const shares=new Map();
+    s.entries.forEach(e=>{shares.set(e.name,(shares.get(e.name)||0)+e.amount);});
+    return {id:i.id,title:s.base,amount:i.amount,payer:i.payer,who:[...shares.keys()],shares};
+  }
+  const who=[...new Set(s.entries.map(e=>e.name))];
+  return {id:i.id,title:s.base,amount:i.amount,payer:i.payer,who:who.length?who:members.slice(),shares:null};
+}
+function renderForm(forceReset){
+  const key=members.join(',');
+  if(!forceReset&&key===formKey){updateParticipantsState();return;}
+  // 再生成しても入力途中の選択・金額指定が消えないよう引き継ぐ
+  let payer=members[0],checked=null,prevNames=new Set(),shareValues=new Map(),prevShareByIndex=[];
+  if(!forceReset&&formKey){
+    const prevPayerInputs=[...document.querySelectorAll('#payer-checks input')];
+    const cur=prevPayerInputs.find(inp=>inp.checked);
+    if(cur&&members.includes(cur.value)) payer=cur.value;
+    else if(cur){
+      // 立て替えた人が改名された場合は同じ位置の人を選んだままにする
+      const idx=prevPayerInputs.indexOf(cur);
+      if(idx>=0&&idx<members.length) payer=members[idx];
+    }
+    const prevInputs=[...document.querySelectorAll('#participants input')];
+    prevNames=new Set(prevInputs.map(c=>c.value));
+    checked=new Set(prevInputs.filter(c=>c.checked).map(c=>c.value));
+    // 全員チェックだった場合は、新しく増えた人も含めて全員チェックにする
+    if(prevInputs.length&&checked.size===prevInputs.length) checked=null;
+    document.querySelectorAll('#shares input').forEach((inp,idx)=>{
+      shareValues.set(inp.dataset.member,inp.value);
+      prevShareByIndex[idx]=inp.value;
+    });
+  }
+  document.getElementById('payer-checks').innerHTML=members.map(m=>
+    '<label><input type="radio" name="payer" value="'+esc(m)+'"'+(m===payer?' checked':'')+'>'+esc(m)+'</label>').join('');
+  // 新しく現れた名前（他端末での改名・追加）はデフォルトでチェックON
+  document.getElementById('participants').innerHTML=members.map(m=>
+    '<label><input type="checkbox" value="'+esc(m)+'"'+(!checked||checked.has(m)||!prevNames.has(m)?' checked':'')+'>'+esc(m)+'</label>').join('');
+  document.getElementById('shares').innerHTML=members.map((m,idx)=>{
+    const value=shareValues.has(m)?shareValues.get(m):(!prevNames.has(m)?(prevShareByIndex[idx]||''):'');
+    return '<div class="share"><span>'+esc(m)+'</span><input type="number" inputmode="numeric" min="0" max="'+MAX_AMOUNT+'" data-member="'+esc(m)+'" placeholder="円" value="'+esc(value)+'"></div>';
+  }).join('');
+  formKey=key;
+  updateParticipantsState();
+}
+// 金額指定欄にどれか入力がある間は、金額指定が優先されることが分かるよう
+// 「割り勘する人」チェック欄を薄く表示して無効化する
+function updateParticipantsState(){
+  const specified=[...document.querySelectorAll('#shares input')].some(inp=>inp.value.trim()!=='');
+  const box=document.getElementById('participants');
+  box.classList.toggle('disabled',specified);
+  box.setAttribute('aria-disabled',specified?'true':'false');
+  box.querySelectorAll('input').forEach(inp=>{inp.disabled=specified;});
+}
+let loading=false;
+let reloadPending=null;
+let lastSignature='';
+async function fetchRows(){
+  const res=await fetch(API+'?select=*&order=created_at.desc',{headers:HEADERS});
+  if(!res.ok) throw new Error('load failed');
+  return res.json();
+}
+// 取得した行を設定行と支出に分け、サーバー側のメンバー設定を取り出す。
+// 設定行が無ければデフォルト、設定行が壊れていれば null（不明として扱う）
+function splitRows(rows){
+  const configRows=rows.filter(r=>typeof r.title==='string'&&r.title.startsWith(CONFIG_PREFIX));
+  const expenses=rows.filter(r=>!(typeof r.title==='string'&&r.title.startsWith(CONFIG_PREFIX)));
+  let serverMembers;
+  if(configRows.length){
+    const names=[...new Set(configRows[0].title.slice(CONFIG_PREFIX.length).split(',').map(s=>s.trim()).filter(Boolean))];
+    serverMembers=names.length>=2?names:null;
+  }else{
+    serverMembers=DEFAULT_MEMBERS.slice();
+  }
+  return {configRows,expenses,serverMembers};
+}
+// 初回ロードが成功するまで、保存・変更・リセットのボタンは押せないようにする
+function markInitialLoaded(){
+  if(initialLoaded) return;
+  initialLoaded=true;
+  ['add','edit-members','reset'].forEach(id=>{document.getElementById(id).disabled=false;});
+}
+async function load(forceFormReset,silent){
+  // 自動再読み込みと重なっても古い結果で上書きしないよう、同時実行は1つに絞り、
+  // 連番トークンで古い応答が後から描画されないようにもする
+  if(loading){
+    reloadPending={
+      forceFormReset:!!(forceFormReset||(reloadPending&&reloadPending.forceFormReset)),
+      silent:!!(silent&&(!reloadPending||reloadPending.silent))
+    };
     return;
   }
-  render();
+  loading=true;
+  const seq=++loadSeq;
+  try{
+    const rows=await fetchRows();
+    if(seq!==loadSeq) return;
+    const signature=JSON.stringify(rows);
+    // 変化がなければ描画し直さない（入力中・操作中の画面を邪魔しない）
+    if(!forceFormReset&&signature===lastSignature){markInitialLoaded();return;}
+    lastSignature=signature;
+    const state=splitRows(rows);
+    configIds=state.configRows.map(r=>r.id);
+    rawExpenses=state.expenses;
+    if(state.configRows.length&&state.serverMembers) members=state.serverMembers;
+    items=rawExpenses.map(parseItem);
+    markInitialLoaded();
+    renderForm(forceFormReset);
+    render();
+  }catch(e){
+    if(seq!==loadSeq) return;
+    // 自動再読み込みの失敗では今の表示を維持し、次回に任せる。
+    // 初回ロード失敗時はボタンを有効化しない
+    if(!silent) document.getElementById('list').innerHTML='<p class="muted">読み込みに失敗しました。電波の良いところで開き直してください。</p>';
+  }finally{
+    loading=false;
+    if(reloadPending){
+      const pending=reloadPending;
+      reloadPending=null;
+      load(pending.forceFormReset,pending.silent);
+    }
+  }
+}
+// 他の人の追加・削除・名前変更を開いたままの画面にも反映する。
+// 入力フォーム（内容・金額）には触れず、メンバーが変わったときだけ
+// チェック欄等を作り直す（選択・金額指定は renderForm が引き継ぐ）。
+function autoRefresh(){
+  if(document.hidden) return;
+  if(document.querySelector('dialog[open]')) return;
+  load(false,true);
 }
 function render(){
   const total=items.reduce((s,i)=>s+i.amount,0);
   document.getElementById('total').textContent=yen(total);
-  const paid={},owed={}; members.forEach(m=>{paid[m]=0;owed[m]=0;});
+  // 現在のメンバー＋既存支出に登場する人（人数を減らしても計算から消えない）
+  const people=members.slice();
   items.forEach(i=>{
-    if(paid[i.payer]!==undefined) paid[i.payer]+=i.amount;
-    i.who.forEach(m=>{owed[m]+=i.amount/i.who.length;});
+    if(i.payer&&!people.includes(i.payer)) people.push(i.payer);
+    i.who.forEach(m=>{if(!people.includes(m)) people.push(m);});
   });
-  document.getElementById('balances').innerHTML=members.map(m=>{
-    const diff=paid[m]-owed[m];
-    return m+'：立て替え '+yen(paid[m])+' ／ 負担分 '+yen(owed[m])+' ／ '+(diff>=0?yen(diff)+' 受け取る':'あと '+yen(-diff)+' 払う');
+  const paid=new Map(),owed=new Map();
+  people.forEach(m=>{paid.set(m,0);owed.set(m,0);});
+  items.forEach(i=>{
+    if(paid.has(i.payer)) paid.set(i.payer,paid.get(i.payer)+i.amount);
+    if(i.shares){
+      i.shares.forEach((amt,m)=>{owed.set(m,(owed.get(m)||0)+amt);});
+    }else if(i.who.length){
+      // 均等割りは割り勘時点で整数に配分する。余りは付記の並び順で
+      // 先頭から1円ずつ加算し、負担分・差額・送金額をすべて整数にする
+      const base=Math.floor(i.amount/i.who.length);
+      const remainder=i.amount-base*i.who.length;
+      i.who.forEach((m,idx)=>{
+        owed.set(m,(owed.get(m)||0)+base+(idx<remainder?1:0));
+      });
+    }
+  });
+  document.getElementById('balances').innerHTML=people.map(m=>{
+    const diff=paid.get(m)-owed.get(m);
+    return esc(m)+'：立て替え '+yen(paid.get(m))+' ／ 負担分 '+yen(owed.get(m))+' ／ '+(diff>=0?yen(diff)+' 受け取る':'あと '+yen(-diff)+' 払う');
   }).join('<br>');
   const list=document.getElementById('list');
   if(!items.length){list.innerHTML='<p class="muted">まだ支出がありません</p>';}
   else{
     list.innerHTML=items.map(i=>{
-      const note=i.who.length<3?' ・ '+i.who.join('・')+'で割り勘':'';
-      return '<div class="row"><div><div>'+i.title+'</div><div class="muted">'+i.payer+' が立て替え'+note+'</div></div><div style="text-align:right"><div>'+yen(i.amount)+'</div><button class="del" data-id="'+i.id+'">削除</button></div></div>';
+      const sameAsMembers=i.who.length===members.length&&i.who.every(m=>members.includes(m));
+      const note=i.shares?' ・ '+[...i.shares.entries()].map(([m,amt])=>esc(m)+yen(amt)).join('・')+'で割り勘':(!sameAsMembers?' ・ '+i.who.map(esc).join('・')+'で割り勘':'');
+      return '<div class="row"><div><div>'+esc(i.title)+'</div><div class="muted">'+esc(i.payer)+' が立て替え'+note+'</div></div><div style="text-align:right"><div>'+yen(i.amount)+'</div><button class="del" data-id="'+i.id+'">削除</button></div></div>';
     }).join('');
-    list.querySelectorAll('.del').forEach(b=>b.onclick=async()=>{b.disabled=true; await fetch(API+'?id=eq.'+b.dataset.id,{method:'DELETE',headers:HEADERS}); load();});
+    list.querySelectorAll('.del').forEach(b=>b.onclick=async()=>{
+      if(!await showNotice('この支出を削除しますか？',{confirm:true,okLabel:'削除する',cancelLabel:'やめる'})) return;
+      b.disabled=true;
+      try{
+        const res=await fetch(API+'?id=eq.'+b.dataset.id,{method:'DELETE',headers:HEADERS});
+        if(!res.ok) throw new Error('delete failed');
+      }catch(e){
+        b.disabled=false;
+        await showNotice('削除に失敗しました。電波の良いところでもう一度試してください');
+        return;
+      }
+      load();
+    });
   }
   const st=document.getElementById('settlements');
   if(!items.length||total===0){st.innerHTML='<p class="muted">支出を追加すると、ここに自動で表示されます</p>';return;}
-  let debtors=members.filter(m=>paid[m]<owed[m]).map(m=>({name:m,amt:owed[m]-paid[m]})).sort((a,b)=>b.amt-a.amt);
-  let creditors=members.filter(m=>paid[m]>owed[m]).map(m=>({name:m,amt:paid[m]-owed[m]})).sort((a,b)=>b.amt-a.amt);
+  let debtors=people.filter(m=>paid.get(m)<owed.get(m)).map(m=>({name:m,amt:owed.get(m)-paid.get(m)})).sort((a,b)=>b.amt-a.amt);
+  let creditors=people.filter(m=>paid.get(m)>owed.get(m)).map(m=>({name:m,amt:paid.get(m)-owed.get(m)})).sort((a,b)=>b.amt-a.amt);
   const transfers=[]; let di=0,ci=0;
   while(di<debtors.length&&ci<creditors.length){
     const pay=Math.min(debtors[di].amt,creditors[ci].amt);
-    if(pay>=1) transfers.push({from:debtors[di].name,to:creditors[ci].name,amt:pay});
+    if(pay>0) transfers.push({from:debtors[di].name,to:creditors[ci].name,amt:pay});
     debtors[di].amt-=pay; creditors[ci].amt-=pay;
-    if(debtors[di].amt<1) di++; if(creditors[ci].amt<1) ci++;
+    if(debtors[di].amt<=0) di++; if(creditors[ci].amt<=0) ci++;
   }
   if(!transfers.length){st.innerHTML='<p>全員ちょうど均等に立て替えています。精算は不要です。</p>';return;}
-  st.innerHTML=transfers.map(t=>'<div class="row"><span>'+t.from+' → '+t.to+'</span><strong>'+yen(t.amt)+'</strong></div>').join('');
+  st.innerHTML=transfers.map(t=>'<div class="row"><span>'+esc(t.from)+' → '+esc(t.to)+'</span><strong>'+yen(t.amt)+'</strong></div>').join('');
 }
 document.getElementById('add').onclick=async()=>{
   const title=document.getElementById('title').value.trim();
-  const amount=parseInt(document.getElementById('amount').value,10);
-  const payer=document.getElementById('payer').value;
+  const amountRaw=document.getElementById('amount').value.trim();
+  const amount=Number(amountRaw);
+  const payerEl=document.querySelector('#payer-checks input:checked');
+  const payer=payerEl?payerEl.value:'';
   const who=[...document.querySelectorAll('#participants input:checked')].map(c=>c.value);
-  if(!title||!amount||amount<=0){alert('内容と金額を入れてください');return;}
-  if(!who.length){alert('割り勘する人を1人以上選んでください');return;}
-  const fullTitle=who.length<3?title+'（'+who.join('・')+'で割り勘）':title;
+  if(!title||!amountRaw){await showNotice('内容と金額を入れてください');return;}
+  // 設定行と誤判定されるため、この接頭辞で始まる内容は受け付けない
+  if(title.startsWith(CONFIG_PREFIX)){await showNotice('「'+CONFIG_PREFIX+'」で始まる内容は使えません');return;}
+  // 「1e3」や小数を通さないよう、数字だけの文字列かつ整数・範囲内かを確認する
+  if(!/^\d+$/.test(amountRaw)||!Number.isInteger(amount)||amount<1||amount>MAX_AMOUNT){
+    await showNotice('金額は1円から10,000,000円までの整数で入れてください');return;
+  }
+  // 金額指定欄に1つでも入力があれば金額指定モード（空欄は0円、チェックは無視）
+  const shareInputs=[...document.querySelectorAll('#shares input')];
+  const specified=shareInputs.some(inp=>inp.value.trim()!=='');
+  let fullTitle;
+  if(specified){
+    const shares=new Map();
+    for(const inp of shareInputs){
+      const raw=inp.value.trim();
+      const v=raw===''?0:Number(raw);
+      if((raw!==''&&!/^\d+$/.test(raw))||!Number.isInteger(v)||v<0||v>MAX_AMOUNT){
+        await showNotice('金額を指定する欄には0円から10,000,000円までの整数を入れてください');return;
+      }
+      shares.set(inp.dataset.member,v);
+    }
+    const sum=members.reduce((s,m)=>s+(shares.get(m)||0),0);
+    if(sum!==amount){await showNotice('合計が合いません（指定合計'+yen(sum)+'／金額'+yen(amount)+'）');return;}
+    fullTitle=title+'（'+members.map(m=>m+(shares.get(m)||0)).join('・')+'で割り勘）';
+  }else{
+    if(!who.length){await showNotice('割り勘する人を1人以上選んでください');return;}
+    // 人数が後で変わっても当時の対象者で計算できるよう、全員の場合も付記する
+    fullTitle=title+'（'+who.join('・')+'で割り勘）';
+  }
   const btn=document.getElementById('add'); btn.disabled=true;
-  const res=await fetch(API,{method:'POST',headers:{...HEADERS,'Prefer':'return=minimal'},body:JSON.stringify({title:fullTitle,amount,payer})});
+  try{
+    // 追加の直前に設定を再取得し、メンバーが変わっていたら旧名で保存しない
+    const state=splitRows(await fetchRows());
+    if(!state.serverMembers||state.serverMembers.join(',')!==members.join(',')){
+      btn.disabled=false;
+      await showNotice('メンバー設定が変更されました。画面を更新するので、内容を確認してからもう一度追加してください');
+      load(true);
+      return;
+    }
+    const res=await fetch(API,{method:'POST',headers:{...HEADERS,'Prefer':'return=minimal'},body:JSON.stringify({title:fullTitle,amount,payer})});
+    if(!res.ok) throw new Error('save failed');
+  }catch(e){
+    btn.disabled=false;
+    await showNotice('保存に失敗しました。電波の良いところでもう一度試してください');
+    return;
+  }
   btn.disabled=false;
-  if(!res.ok){alert('保存に失敗しました。電波の良いところでもう一度試してください');return;}
   document.getElementById('title').value=''; document.getElementById('amount').value='';
   document.querySelectorAll('#participants input').forEach(c=>c.checked=true);
+  document.querySelectorAll('#shares input').forEach(inp=>{inp.value='';});
+  updateParticipantsState();
   load();
 };
-document.getElementById('clear').onclick=async()=>{if(confirm('全部消しますか？全員の画面から消えます')){await fetch(API+'?id=gt.0',{method:'DELETE',headers:HEADERS}); load();}};
+// --- 名前と人数の変更 ---
+function memberRow(name,original){
+  const row=document.createElement('div');
+  row.className='member-row';
+  row.dataset.original=original||'';
+  const input=document.createElement('input');
+  input.value=name||'';
+  input.maxLength=20;
+  input.placeholder='名前';
+  const remove=document.createElement('button');
+  remove.type='button';
+  remove.className='remove';
+  remove.textContent='×';
+  remove.setAttribute('aria-label','この人を削除');
+  remove.onclick=()=>{
+    const rows=document.querySelectorAll('#member-rows .member-row');
+    if(rows.length<=2){showMembersError('2人以上必要です');return;}
+    row.remove();
+    showMembersError('');
+  };
+  row.appendChild(input);
+  row.appendChild(remove);
+  return row;
+}
+function showMembersError(message){
+  const el=document.getElementById('members-error');
+  el.textContent=message;
+  el.style.display=message?'block':'none';
+}
+document.getElementById('edit-members').onclick=()=>{
+  // ダイアログを開いた時点のメンバーを覚えておき、保存時に他端末の変更と競合していないか比べる
+  membersAtOpen=members.slice();
+  const container=document.getElementById('member-rows');
+  container.innerHTML='';
+  members.forEach(m=>container.appendChild(memberRow(m,m)));
+  showMembersError('');
+  document.getElementById('members-dialog').showModal();
+};
+document.getElementById('add-person').onclick=()=>{
+  const rows=document.querySelectorAll('#member-rows .member-row');
+  if(rows.length>=8){showMembersError('8人までです');return;}
+  showMembersError('');
+  const row=memberRow('','');
+  document.getElementById('member-rows').appendChild(row);
+  row.querySelector('input').focus();
+};
+document.getElementById('members-cancel').onclick=()=>{
+  document.getElementById('members-dialog').close();
+};
+// 既存支出に登場する名前（立て替えた人・割り勘付記）を集める
+function expenseNames(expenses){
+  const names=new Set();
+  expenses.forEach(raw=>{
+    if(raw.payer) names.add(raw.payer);
+    const s=parseSuffix(raw.title);
+    if(s) s.entries.forEach(e=>names.add(e.name));
+  });
+  return names;
+}
+// 入れ替え（ひろ↔りほ等）でも壊れないよう、改名は一時名を経由して2段階で書き換える。
+// 第1段階：旧名→一時名、第2段階：一時名→新名。途中で失敗しても、同じ保存を
+// もう一度実行すれば続きから完了できる（冪等）。
+async function rewriteExpenses(renameMap,tempMap,expenses,oldMembers){
+  const tempToNew=new Map([...tempMap.entries()].map(([oldName,temp])=>[temp,renameMap.get(oldName)]));
+  const phases=pendingRename&&pendingRename.phase==='B'?['B']:['A','B'];
+  for(const phase of phases){
+    if(pendingRename) pendingRename.phase=phase;
+    const mapName=name=>{
+      if(phase==='A') return tempMap.has(name)?tempMap.get(name):name;
+      return tempToNew.has(name)?tempToNew.get(name):name;
+    };
+    for(const raw of expenses){
+      const s=parseSuffix(raw.title);
+      let newTitle;
+      if(!s){
+        // 付記のない支出には当時のメンバー全員を付記して、人数変更後も計算が変わらないようにする
+        const baseNames=phase==='A'?oldMembers:oldMembers.map(m=>renameMap.get(m)||m);
+        newTitle=raw.title+'（'+baseNames.map(mapName).join('・')+'で割り勘）';
+      }else if(s.type==='shares'){
+        newTitle=s.base+'（'+s.entries.map(e=>mapName(e.name)+e.amount).join('・')+'で割り勘）';
+      }else{
+        newTitle=s.base+'（'+s.entries.map(e=>mapName(e.name)).join('・')+'で割り勘）';
+      }
+      const newPayer=mapName(raw.payer);
+      if(newTitle!==raw.title||newPayer!==raw.payer){
+        const res=await fetch(API+'?id=eq.'+raw.id,{method:'PATCH',headers:{...HEADERS,'Prefer':'return=minimal'},body:JSON.stringify({title:newTitle,payer:newPayer})});
+        if(!res.ok) throw new Error('patch failed');
+        // 次の段階で同じ行を再計算できるよう、手元の行も更新しておく
+        raw.title=newTitle;
+        raw.payer=newPayer;
+      }
+    }
+  }
+}
+document.getElementById('members-save').onclick=async()=>{
+  const rows=[...document.querySelectorAll('#member-rows .member-row')];
+  const entries=rows.map(row=>({original:row.dataset.original,name:row.querySelector('input').value.trim()}));
+  const newMembers=entries.map(e=>e.name);
+  if(newMembers.length<2||newMembers.length>8){showMembersError('人数は2〜8人にしてください');return;}
+  if(newMembers.some(n=>!n)){showMembersError('空の名前があります');return;}
+  if(new Set(newMembers).size!==newMembers.length){showMembersError('同じ名前が重複しています');return;}
+  if(newMembers.some(n=>/[・（）,]/.test(n)||/\d$/.test(n))){showMembersError('名前には ・（）、 は使えません。末尾に数字も使えません');return;}
+  let renameMap=new Map();
+  entries.forEach(e=>{if(e.original&&e.original!==e.name) renameMap.set(e.original,e.name);});
+  let signature=JSON.stringify([membersAtOpen,newMembers,[...renameMap.entries()]]);
+  if(newMembers.join(',')===membersAtOpen.join(',')){
+    // 前回の保存が途中で失敗していた場合は、その続きを実行する
+    if(pendingRename&&pendingRename.newMembers.join(',')===newMembers.join(',')){
+      renameMap=pendingRename.renameMap;
+      signature=pendingRename.signature;
+    }else{
+      document.getElementById('members-dialog').close();
+      return;
+    }
+  }
+  const btn=document.getElementById('members-save');
+  btn.disabled=true;
+  try{
+    // 保存直前にサーバーから設定行と支出を再取得し、他端末の変更と競合していないか確認する
+    const state=splitRows(await fetchRows());
+    const serverKey=state.serverMembers?state.serverMembers.join(','):null;
+    const isResume=!!(pendingRename&&pendingRename.signature===signature);
+    if(serverKey!==membersAtOpen.join(',')&&!(isResume&&serverKey===newMembers.join(','))){
+      btn.disabled=false;
+      document.getElementById('members-dialog').close();
+      await showNotice('他の人が設定を変更しました。画面を更新します');
+      load(true);
+      return;
+    }
+    if(!isResume){
+      // 新しい名前が既存支出に登場する名前（現在のメンバー以外）と重なると、
+      // 別人が同一人物として結合されてしまうため、保存前に確認する
+      const names=expenseNames(state.expenses);
+      const collisions=newMembers.filter(n=>!membersAtOpen.includes(n)&&names.has(n));
+      if(collisions.length){
+        const ok=await showNotice('「'+collisions.join('」「')+'」は既存の支出に登場する名前です。このまま保存すると、同じ人として計算されます。よろしいですか？',{confirm:true,okLabel:'保存する',cancelLabel:'やめる'});
+        if(!ok){btn.disabled=false;return;}
+      }
+      const knownNames=new Set([...membersAtOpen,...newMembers,...names]);
+      const tempMap=new Map();
+      let tempIndex=0;
+      renameMap.forEach((newName,oldName)=>{
+        let temp='__tmp'+tempIndex+'__';
+        tempIndex++;
+        while(knownNames.has(temp)) temp='_'+temp+'_';
+        knownNames.add(temp);
+        tempMap.set(oldName,temp);
+      });
+      pendingRename={signature,newMembers:newMembers.slice(),membersAtOpen:membersAtOpen.slice(),renameMap,tempMap,phase:'A'};
+    }
+    // 設定行を先に書き、支出の書き換えはその後に行う
+    if(serverKey!==newMembers.join(',')){
+      const res=await fetch(API,{method:'POST',headers:{...HEADERS,'Prefer':'return=minimal'},body:JSON.stringify({title:CONFIG_PREFIX+newMembers.join(','),amount:0,payer:''})});
+      if(!res.ok) throw new Error('config failed');
+      for(const row of state.configRows){
+        // 古い設定行の削除に失敗しても、新しい行が優先されるため続行する
+        try{await fetch(API+'?id=eq.'+row.id,{method:'DELETE',headers:HEADERS});}catch(e){}
+      }
+    }
+    await rewriteExpenses(pendingRename.renameMap,pendingRename.tempMap,state.expenses,pendingRename.membersAtOpen);
+    pendingRename=null;
+  }catch(e){
+    btn.disabled=false;
+    showMembersError('保存に失敗しました。もう一度「保存する」を押すか、画面を再読み込みしてください');
+    return;
+  }
+  btn.disabled=false;
+  document.getElementById('members-dialog').close();
+  load(true);
+};
+document.getElementById('reset').onclick=async()=>{
+  if(await showNotice('本当にリセットして良いですか？',{confirm:true,okLabel:'リセットする',cancelLabel:'やめる'})){
+    const btn=document.getElementById('reset'); btn.disabled=true;
+    try{
+      // メンバー設定行は消さず、支出だけ全削除する
+      const res=await fetch(API+'?title=not.like.%5C_%5C_members%5C_%5C_%3A*',{method:'DELETE',headers:HEADERS});
+      if(!res.ok) throw new Error('reset failed');
+    }catch(e){
+      btn.disabled=false;
+      await showNotice('リセットに失敗しました。電波の良いところでもう一度試してください');
+      return;
+    }
+    btn.disabled=false;
+    load();
+  }
+};
+document.getElementById('shares').addEventListener('input',updateParticipantsState);
+renderForm(true);
 load();
+setInterval(autoRefresh,10000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden) autoRefresh();});
+window.addEventListener('focus',autoRefresh);
 </script>
 </body>
 </html>
