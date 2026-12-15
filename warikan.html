@@ -24,6 +24,10 @@
   .total{font-size:20px;font-weight:700}
   .del{color:#b42318;font-size:13px;background:none;border:0;width:auto;margin:0;padding:4px}
   h2{font-size:17px;margin:0 0 8px}
+  .checks{display:flex;gap:8px;margin-top:4px}
+  .checks label{flex:1;margin:0;display:flex;align-items:center;justify-content:center;gap:6px;padding:11px 0;border:1px solid #bcccdc;border-radius:10px;font-size:15px;color:#102a43;background:#fff;cursor:pointer}
+  .checks input{width:auto;margin:0}
+  .checks label:has(input:checked){background:#e6eef5;border-color:#0b6fa4;font-weight:700}
 </style>
 </head>
 <body>
@@ -32,7 +36,6 @@
   <section class="card">
     <h2>精算サマリー</h2>
     <div class="row"><span>合計</span><span class="total" id="total">読み込み中…</span></div>
-    <div class="row"><span>1人あたり（3人均等）</span><span id="per">-</span></div>
     <div id="balances" class="muted" style="margin-top:8px;line-height:1.9"></div>
   </section>
 
@@ -42,8 +45,13 @@
     <label>金額（円）</label><input id="amount" type="number" inputmode="numeric" min="1" placeholder="例：9000">
     <label>立て替えた人</label>
     <select id="payer"><option>ひろ</option><option>りほ</option><option>あん</option></select>
+    <label>割り勘する人（外すとその人は負担なし）</label>
+    <div class="checks" id="participants">
+      <label><input type="checkbox" value="ひろ" checked>ひろ</label>
+      <label><input type="checkbox" value="りほ" checked>りほ</label>
+      <label><input type="checkbox" value="あん" checked>あん</label>
+    </div>
     <button id="add">追加する</button>
-    <button class="sub" id="reload">最新の状態に更新</button>
     <button class="sub" id="clear">全部消す</button>
   </section>
 
@@ -56,7 +64,6 @@
     <h2>最終精算：誰が誰にいくら払うか</h2>
     <div id="settlements"><p class="muted">支出を追加すると、ここに自動で表示されます</p></div>
   </section>
-  <p class="muted">※ このページのデータは共有データベース（Supabase）に保存されます。ひろ／りほ／あん、誰のスマホで追加・削除しても全員に同じ内容が表示されます。開き直す／「最新の状態に更新」で最新になります。</p>
 </main>
 <script>
 const SUPABASE_URL='https://ebxxwmljikmrapvoahdr.supabase.co';
@@ -66,13 +73,20 @@ const HEADERS={'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Con
 const members=['ひろ','りほ','あん'];
 let items=[];
 const yen=n=>Math.round(n).toLocaleString('ja-JP')+'円';
+// 割り勘対象はタイトル末尾の「（ひろ・りほで割り勘）」で保持。無ければ全員。
+function parseItem(i){
+  const m=i.title.match(/^(.*)（([ひろりほあん・]+)で割り勘）$/);
+  if(!m) return {id:i.id,title:i.title,amount:i.amount,payer:i.payer,who:members.slice()};
+  const who=m[2].split('・').filter(n=>members.includes(n));
+  return {id:i.id,title:m[1],amount:i.amount,payer:i.payer,who:who.length?who:members.slice()};
+}
 async function load(){
   try{
     const res=await fetch(API+'?select=*&order=created_at.desc',{headers:HEADERS});
     if(!res.ok) throw new Error('load failed');
-    items=await res.json();
+    items=(await res.json()).map(parseItem);
   }catch(e){
-    document.getElementById('list').innerHTML='<p class="muted">読み込みに失敗しました。電波の良いところで「最新の状態に更新」を押してください。</p>';
+    document.getElementById('list').innerHTML='<p class="muted">読み込みに失敗しました。電波の良いところで開き直してください。</p>';
     return;
   }
   render();
@@ -80,23 +94,28 @@ async function load(){
 function render(){
   const total=items.reduce((s,i)=>s+i.amount,0);
   document.getElementById('total').textContent=yen(total);
-  document.getElementById('per').textContent=yen(total/3);
-  const paid={}; members.forEach(m=>paid[m]=0); items.forEach(i=>{if(paid[i.payer]!==undefined) paid[i.payer]+=i.amount;});
+  const paid={},owed={}; members.forEach(m=>{paid[m]=0;owed[m]=0;});
+  items.forEach(i=>{
+    if(paid[i.payer]!==undefined) paid[i.payer]+=i.amount;
+    i.who.forEach(m=>{owed[m]+=i.amount/i.who.length;});
+  });
   document.getElementById('balances').innerHTML=members.map(m=>{
-    const diff=paid[m]-total/3;
-    return m+'：立て替え '+yen(paid[m])+' ／ '+(diff>=0?yen(diff)+' 受け取る':'あと '+yen(-diff)+' 払う');
+    const diff=paid[m]-owed[m];
+    return m+'：立て替え '+yen(paid[m])+' ／ 負担分 '+yen(owed[m])+' ／ '+(diff>=0?yen(diff)+' 受け取る':'あと '+yen(-diff)+' 払う');
   }).join('<br>');
   const list=document.getElementById('list');
   if(!items.length){list.innerHTML='<p class="muted">まだ支出がありません</p>';}
   else{
-    list.innerHTML=items.map(i=>'<div class="row"><div><div>'+i.title+'</div><div class="muted">'+i.payer+' が立て替え</div></div><div style="text-align:right"><div>'+yen(i.amount)+'</div><button class="del" data-id="'+i.id+'">削除</button></div></div>').join('');
+    list.innerHTML=items.map(i=>{
+      const note=i.who.length<3?' ・ '+i.who.join('・')+'で割り勘':'';
+      return '<div class="row"><div><div>'+i.title+'</div><div class="muted">'+i.payer+' が立て替え'+note+'</div></div><div style="text-align:right"><div>'+yen(i.amount)+'</div><button class="del" data-id="'+i.id+'">削除</button></div></div>';
+    }).join('');
     list.querySelectorAll('.del').forEach(b=>b.onclick=async()=>{b.disabled=true; await fetch(API+'?id=eq.'+b.dataset.id,{method:'DELETE',headers:HEADERS}); load();});
   }
   const st=document.getElementById('settlements');
   if(!items.length||total===0){st.innerHTML='<p class="muted">支出を追加すると、ここに自動で表示されます</p>';return;}
-  const share=total/3;
-  let debtors=members.filter(m=>paid[m]<share).map(m=>({name:m,amt:share-paid[m]})).sort((a,b)=>b.amt-a.amt);
-  let creditors=members.filter(m=>paid[m]>share).map(m=>({name:m,amt:paid[m]-share})).sort((a,b)=>b.amt-a.amt);
+  let debtors=members.filter(m=>paid[m]<owed[m]).map(m=>({name:m,amt:owed[m]-paid[m]})).sort((a,b)=>b.amt-a.amt);
+  let creditors=members.filter(m=>paid[m]>owed[m]).map(m=>({name:m,amt:paid[m]-owed[m]})).sort((a,b)=>b.amt-a.amt);
   const transfers=[]; let di=0,ci=0;
   while(di<debtors.length&&ci<creditors.length){
     const pay=Math.min(debtors[di].amt,creditors[ci].amt);
@@ -111,14 +130,18 @@ document.getElementById('add').onclick=async()=>{
   const title=document.getElementById('title').value.trim();
   const amount=parseInt(document.getElementById('amount').value,10);
   const payer=document.getElementById('payer').value;
+  const who=[...document.querySelectorAll('#participants input:checked')].map(c=>c.value);
   if(!title||!amount||amount<=0){alert('内容と金額を入れてください');return;}
+  if(!who.length){alert('割り勘する人を1人以上選んでください');return;}
+  const fullTitle=who.length<3?title+'（'+who.join('・')+'で割り勘）':title;
   const btn=document.getElementById('add'); btn.disabled=true;
-  const res=await fetch(API,{method:'POST',headers:{...HEADERS,'Prefer':'return=minimal'},body:JSON.stringify({title,amount,payer})});
+  const res=await fetch(API,{method:'POST',headers:{...HEADERS,'Prefer':'return=minimal'},body:JSON.stringify({title:fullTitle,amount,payer})});
   btn.disabled=false;
   if(!res.ok){alert('保存に失敗しました。電波の良いところでもう一度試してください');return;}
-  document.getElementById('title').value=''; document.getElementById('amount').value=''; load();
+  document.getElementById('title').value=''; document.getElementById('amount').value='';
+  document.querySelectorAll('#participants input').forEach(c=>c.checked=true);
+  load();
 };
-document.getElementById('reload').onclick=load;
 document.getElementById('clear').onclick=async()=>{if(confirm('全部消しますか？全員の画面から消えます')){await fetch(API+'?id=gt.0',{method:'DELETE',headers:HEADERS}); load();}};
 load();
 </script>
