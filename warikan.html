@@ -44,6 +44,10 @@
   .member-row .remove{flex:0 0 44px;width:44px;margin:0;padding:11px 0;background:#e6eef5;color:#b42318;font-size:18px;line-height:1}
   #add-person{margin-top:10px}
   #members-error{color:#b42318;font-size:14px;margin-top:10px;display:none}
+  /* 初回読み込み完了までは名前を出さず「読み込み中…」にする（旧名のちらつき防止） */
+  #payer-checks,#participants{min-height:45px;align-content:flex-start}
+  #shares{min-height:68px;align-content:flex-start}
+  .loading-note{margin:0;padding:11px 4px}
 </style>
 </head>
 <body>
@@ -54,11 +58,11 @@
     <label>内容</label><input id="title" placeholder="例：レンタカー ガソリン代">
     <label>金額（円）</label><input id="amount" type="number" inputmode="numeric" min="1" max="10000000" placeholder="例：9000">
     <label>立て替えた人</label>
-    <div class="checks" id="payer-checks"></div>
+    <div class="checks" id="payer-checks"><p class="muted loading-note">読み込み中…</p></div>
     <label>割り勘する人（外すとその人は負担なし）</label>
-    <div class="checks" id="participants"></div>
+    <div class="checks" id="participants"><p class="muted loading-note">読み込み中…</p></div>
     <label>緩急つけちゃう？（空欄なら均等割り）</label>
-    <div class="shares" id="shares"></div>
+    <div class="shares" id="shares"><p class="muted loading-note">読み込み中…</p></div>
     <button id="add" disabled>追加する</button>
   </section>
 
@@ -69,13 +73,13 @@
 
   <section class="card">
     <h2>最終精算：誰が誰にいくら払うか</h2>
-    <div id="settlements"><p class="muted">支出を追加すると、ここに自動で表示されます</p></div>
+    <div id="settlements"><p class="muted">読み込み中…</p></div>
   </section>
 
   <section class="card">
     <h2>精算サマリー</h2>
     <div class="row"><span>合計</span><span class="total" id="total">読み込み中…</span></div>
-    <div id="balances" class="muted" style="margin-top:8px;line-height:1.9"></div>
+    <div id="balances" class="muted" style="margin-top:8px;line-height:1.9">読み込み中…</div>
   </section>
 
   <button class="sub" id="edit-members" style="margin-top:2px" disabled>名前と人数を変更</button>
@@ -262,7 +266,17 @@ async function load(forceFormReset,silent){
     if(seq!==loadSeq) return;
     // 自動再読み込みの失敗では今の表示を維持し、次回に任せる。
     // 初回ロード失敗時はボタンを有効化しない
-    if(!silent) document.getElementById('list').innerHTML='<p class="muted">読み込みに失敗しました。電波の良いところで開き直してください。</p>';
+    if(!silent){
+      document.getElementById('list').innerHTML='<p class="muted">読み込みに失敗しました。電波の良いところで開き直してください。</p>';
+      if(!initialLoaded){
+        ['payer-checks','participants','shares'].forEach(id=>{
+          document.getElementById(id).innerHTML='<p class="muted loading-note">読み込みに失敗しました</p>';
+        });
+        document.getElementById('settlements').innerHTML='<p class="muted">読み込みに失敗しました</p>';
+        document.getElementById('balances').textContent='読み込みに失敗しました';
+        document.getElementById('total').textContent='—';
+      }
+    }
   }finally{
     loading=false;
     if(reloadPending){
@@ -592,7 +606,8 @@ document.getElementById('reset').onclick=async()=>{
   }
 };
 document.getElementById('shares').addEventListener('input',updateParticipantsState);
-renderForm(true);
+// 初回読み込みが終わるまで名前欄は描画しない（デフォルト名が一瞬見えるちらつき防止）。
+// 読み込み完了時に load() 内で renderForm/render が現在の名前で描画する。
 load();
 setInterval(autoRefresh,10000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden) autoRefresh();});
