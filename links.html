@@ -3,8 +3,8 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="robots" content="noindex, nofollow" />
     <meta name="color-scheme" content="light" />
+    <meta name="robots" content="noindex, nofollow" />
     <link rel="icon" href="data:," />
     <title>どうトリップ リンク集</title>
     <style>
@@ -63,6 +63,54 @@
         outline: 3px solid #00418e;
         outline-offset: 3px;
       }
+      .memo {
+        margin-top: 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .memo h2 {
+        margin: 0;
+        font-size: 16px;
+        font-weight: 700;
+        line-height: 1.4;
+      }
+      .memo textarea {
+        width: 100%;
+        min-height: 180px;
+        padding: 14px;
+        border: 2px solid #00418e;
+        border-radius: 14px;
+        background: #fff;
+        color: #1a1a1a;
+        font: inherit;
+        font-size: 16px;
+        line-height: 1.6;
+        resize: vertical;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .memo textarea::placeholder {
+        color: rgba(0, 65, 142, 0.45);
+      }
+      .memo textarea:focus-visible {
+        outline: 3px solid rgba(0, 65, 142, 0.35);
+        outline-offset: 2px;
+      }
+      .memo textarea:disabled {
+        background: #f4f7fb;
+        color: rgba(0, 65, 142, 0.55);
+      }
+      .memo-status {
+        margin: 0;
+        min-height: 1.4em;
+        font-size: 12px;
+        line-height: 1.4;
+        color: rgba(0, 65, 142, 0.65);
+        text-align: right;
+      }
+      .memo-status.is-error {
+        color: #b3261e;
+      }
     </style>
   </head>
   <body>
@@ -72,6 +120,204 @@
       <a href="https://dototrip.github.io/hokkaido-trip/">どうトリップ</a>
       <a href="https://dototrip.github.io/itemitem/">荷物リスト</a>
       <a href="https://maps.app.goo.gl/ct1QtV93AMyx92Mu6" target="_blank" rel="noopener noreferrer">Googleマップ保存リスト</a>
+
+      <section class="memo" aria-labelledby="memo-heading">
+        <h2 id="memo-heading">メモ</h2>
+        <textarea id="memo-text" placeholder="読み込み中…" disabled aria-label="共有メモ"></textarea>
+        <p class="memo-status" id="memo-status" role="status" aria-live="polite">読み込み中…</p>
+      </section>
     </main>
+
+    <script>
+      (function () {
+        var API_URL = "https://ebxxwmljikmrapvoahdr.supabase.co/rest/v1/memos";
+        var API_KEY = "sb_publishable_AiXR3mjxb-T79bK853hGmw_eVxLBlIb";
+
+        var textarea = document.getElementById("memo-text");
+        var statusEl = document.getElementById("memo-status");
+
+        var loaded = false;        // 初回取得が終わったか
+        var dirty = false;         // 未保存の変更があるか
+        var saving = false;        // 保存中か
+        var composing = false;     // IME変換中か
+        var saveTimer = null;
+        var lastKnown = null;      // サーバーにあると分かっている最新の内容
+
+        function setStatus(text, isError) {
+          statusEl.textContent = text;
+          statusEl.className = "memo-status" + (isError ? " is-error" : "");
+        }
+
+        function headers(extra) {
+          var h = {
+            "apikey": API_KEY,
+            "Authorization": "Bearer " + API_KEY
+          };
+          if (extra) {
+            for (var k in extra) h[k] = extra[k];
+          }
+          return h;
+        }
+
+        function fetchMemo() {
+          return fetch(API_URL + "?id=eq.1&select=content,updated_at", {
+            headers: headers(),
+            cache: "no-store"
+          }).then(function (res) {
+            if (!res.ok) throw new Error("fetch failed: " + res.status);
+            return res.json();
+          }).then(function (rows) {
+            if (rows && rows.length > 0) {
+              return rows[0].content == null ? "" : String(rows[0].content);
+            }
+            return null; // 行がまだ無い
+          });
+        }
+
+        function isEditing() {
+          return document.activeElement === textarea || dirty || saving || composing;
+        }
+
+        function refresh() {
+          if (!loaded || isEditing()) return;
+          fetchMemo().then(function (content) {
+            if (content === null) return;
+            if (isEditing()) return; // 取得中に編集が始まったら上書きしない
+            if (content !== lastKnown) {
+              lastKnown = content;
+              textarea.value = content;
+            }
+          }).catch(function () {
+            // 自動反映の失敗は静かに無視（次の周期で再試行）
+          });
+        }
+
+        function save() {
+          if (!loaded || saving || composing) return;
+          var content = textarea.value;
+          if (content === lastKnown) {
+            dirty = false;
+            return;
+          }
+          saving = true;
+          setStatus("保存中…", false);
+
+          var payload = JSON.stringify({
+            content: content,
+            updated_at: new Date().toISOString()
+          });
+
+          fetch(API_URL + "?id=eq.1", {
+            method: "PATCH",
+            headers: headers({
+              "Content-Type": "application/json",
+              "Prefer": "return=representation"
+            }),
+            body: payload
+          }).then(function (res) {
+            if (!res.ok) throw new Error("save failed: " + res.status);
+            return res.json().catch(function () { return null; });
+          }).then(function (rows) {
+            // 行が無くて更新できなかった場合は作成を試みる
+            if (rows && rows.length === 0) {
+              return fetch(API_URL, {
+                method: "POST",
+                headers: headers({
+                  "Content-Type": "application/json",
+                  "Prefer": "return=minimal"
+                }),
+                body: JSON.stringify({
+                  id: 1,
+                  content: content,
+                  updated_at: new Date().toISOString()
+                })
+              }).then(function (res) {
+                if (!res.ok) throw new Error("insert failed: " + res.status);
+              });
+            }
+          }).then(function () {
+            saving = false;
+            lastKnown = content;
+            if (textarea.value === content) {
+              dirty = false;
+              setStatus("保存しました", false);
+            } else {
+              // 保存中にさらに入力があったら続けて保存
+              dirty = true;
+              scheduleSave();
+            }
+          }).catch(function () {
+            saving = false;
+            dirty = true;
+            setStatus("保存できませんでした。電波の良いところで少し待ってください", true);
+            // しばらくして自動で再試行
+            clearTimeout(saveTimer);
+            saveTimer = setTimeout(save, 5000);
+          });
+        }
+
+        function scheduleSave() {
+          clearTimeout(saveTimer);
+          saveTimer = setTimeout(save, 1200);
+        }
+
+        textarea.addEventListener("input", function () {
+          if (!loaded) return;
+          dirty = textarea.value !== lastKnown;
+          if (dirty) {
+            setStatus("", false);
+            if (!composing) scheduleSave();
+          } else {
+            clearTimeout(saveTimer);
+          }
+        });
+
+        textarea.addEventListener("compositionstart", function () {
+          composing = true;
+          clearTimeout(saveTimer);
+        });
+
+        textarea.addEventListener("compositionend", function () {
+          composing = false;
+          if (loaded && textarea.value !== lastKnown) {
+            dirty = true;
+            scheduleSave();
+          }
+        });
+
+        // フォーカスを外したとき、未保存分があればすぐ保存し、最新も取り直す
+        textarea.addEventListener("blur", function () {
+          if (dirty && !saving) {
+            clearTimeout(saveTimer);
+            save();
+          }
+        });
+
+        // 初期表示：取得できるまで「読み込み中…」のまま（古い内容を出さない）
+        fetchMemo().then(function (content) {
+          loaded = true;
+          lastKnown = content === null ? "" : content;
+          textarea.value = lastKnown;
+          textarea.disabled = false;
+          textarea.placeholder = "自由に書いてね（自動で保存・共有されます）";
+          setStatus("", false);
+        }).catch(function () {
+          loaded = true;
+          lastKnown = "";
+          textarea.disabled = false;
+          textarea.placeholder = "自由に書いてね（自動で保存・共有されます）";
+          setStatus("読み込めませんでした。電波の良いところで開き直してください", true);
+        });
+
+        // 10秒ごとの自動反映（編集中・未保存の間は上書きしない）
+        setInterval(refresh, 10000);
+
+        // 画面に戻ってきたときにも最新を取り直す
+        document.addEventListener("visibilitychange", function () {
+          if (document.visibilityState === "visible") refresh();
+        });
+        window.addEventListener("focus", refresh);
+      })();
+    </script>
   </body>
 </html>
