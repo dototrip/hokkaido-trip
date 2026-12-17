@@ -70,7 +70,6 @@
         outline-offset: 3px;
       }
       .memo {
-        margin-top: 16px;
         display: flex;
         flex-direction: column;
         gap: 8px;
@@ -80,6 +79,12 @@
         font-size: 16px;
         font-weight: 700;
         line-height: 1.4;
+      }
+      .memo-note {
+        margin: 0;
+        font-size: 13px;
+        line-height: 1.5;
+        color: rgba(0, 65, 142, 0.7);
       }
       .memo textarea {
         width: 100%;
@@ -121,18 +126,19 @@
   </head>
   <body>
     <main>
+      <section class="memo" aria-labelledby="memo-heading">
+        <h2 id="memo-heading">メモ</h2>
+        <p class="memo-note">このメモはみんなで共有されます</p>
+        <textarea id="memo-text" placeholder="読み込み中…" disabled aria-label="共有メモ"></textarea>
+        <p class="memo-status" id="memo-status" role="status" aria-live="polite">読み込み中…</p>
+      </section>
+
       <a href="https://dototrip.github.io/hokkaido-trip/warikan.html">割り勘リスト</a>
       <a href="https://dototrip.github.io/hokkaido-trip/outfit.html">4日間コーデ</a>
       <a href="https://dototrip.github.io/hokkaido-trip/list.html">やることリスト</a>
       <a href="https://dototrip.github.io/hokkaido-trip/">どうトリップ</a>
       <a href="https://dototrip.github.io/itemitem/">荷物リスト</a>
       <a href="https://maps.app.goo.gl/ct1QtV93AMyx92Mu6" target="_blank" rel="noopener noreferrer">Googleマップ保存リスト</a>
-
-      <section class="memo" aria-labelledby="memo-heading">
-        <h2 id="memo-heading">メモ</h2>
-        <textarea id="memo-text" placeholder="読み込み中…" disabled aria-label="共有メモ"></textarea>
-        <p class="memo-status" id="memo-status" role="status" aria-live="polite">読み込み中…</p>
-      </section>
     </main>
 
     <script>
