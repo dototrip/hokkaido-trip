@@ -1,117 +1,521 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ja">
-<head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<meta name="robots" content="noindex, nofollow" />
-<title>やることリスト（共有）</title>
-<style>
-  * { box-sizing: border-box; }
-  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif; background: #fff; color: #1a1a1a; }
-  main { max-width: 560px; margin: 0 auto; padding: 20px 16px 48px; }
-  h1 { font-size: 20px; color: #00418e; margin: 4px 0 4px; }
-  .note { font-size: 12px; color: #666; margin: 0 0 16px; }
-  form { display: flex; gap: 8px; margin-bottom: 16px; }
-  input[type="text"] { flex: 1; font-size: 16px; padding: 10px 12px; border: 1px solid #00418e; border-radius: 8px; min-width: 0; }
-  button.add { font-size: 15px; padding: 10px 16px; border: none; border-radius: 8px; background: #00418e; color: #fff; cursor: pointer; }
-  button.add:disabled { opacity: .5; }
-  ul { list-style: none; margin: 0; padding: 0; }
-  li { display: flex; align-items: center; gap: 10px; padding: 12px 4px; border-bottom: 1px solid #e5e9f0; }
-  li input[type="checkbox"] { width: 20px; height: 20px; accent-color: #00418e; flex: none; }
-  li .title { flex: 1; font-size: 16px; word-break: break-word; }
-  li.done .title { text-decoration: line-through; color: #999; }
-  li button.del { border: none; background: none; color: #999; font-size: 18px; padding: 4px 8px; cursor: pointer; flex: none; }
-  .empty { color: #999; font-size: 14px; padding: 16px 4px; }
-</style>
-</head>
-<body>
-<main>
-  <h1>やることリスト</h1>
-  <p class="note">3人で共有中。追加・チェック・削除がみんなに反映されます。</p>
-  <form id="form">
-    <input type="text" id="input" placeholder="やることを入力" autocomplete="off" maxlength="200" />
-    <button type="submit" class="add" id="addBtn">追加</button>
-  </form>
-  <ul id="list"></ul>
-  <p class="empty" id="empty" hidden>まだ何もありません。上の欄から追加できます。</p>
-</main>
-<script>
-const API = 'https://ebxxwmljikmrapvoahdr.supabase.co/rest/v1/todos';
-const KEY = 'sb_publishable_AiXR3mjxb-T79bK853hGmw_eVxLBlIb';
-const headers = { 'apikey': KEY, 'Authorization': 'Bearer ' + KEY, 'Content-Type': 'application/json' };
-const listEl = document.getElementById('list');
-const emptyEl = document.getElementById('empty');
-const inputEl = document.getElementById('input');
-const addBtn = document.getElementById('addBtn');
-let items = [];
-let seq = 0;
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light" />
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" href="data:," />
+    <title>やることリスト（共有）</title>
+    <style>
+      * { box-sizing: border-box; }
+      :root {
+        --navy: #00418e;
+        --navy-dark: #00336e;
+        --ink: #1a1a1a;
+        --muted: #6b7280;
+        --line: #e5e7eb;
+        --bg: #ffffff;
+        --soft: #f3f6fb;
+        --danger: #c0392b;
+      }
+      html, body { margin: 0; padding: 0; }
+      body {
+        background: var(--bg);
+        color: var(--ink);
+        font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN",
+          "Hiragino Sans", "Noto Sans JP", "Yu Gothic", Meiryo, sans-serif;
+        -webkit-font-smoothing: antialiased;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      header {
+        background: #0b3556;
+        color: #fff;
+        padding: 20px 16px;
+      }
+      header h1 {
+        margin: 0;
+        font-size: 22px;
+        font-weight: 700;
+      }
+      main {
+        max-width: 640px;
+        margin: 0 auto;
+        padding: 20px 20px 48px;
+      }
+      .sub {
+        margin: 4px 0 0;
+        font-size: 13px;
+        color: rgba(255, 255, 255, .75);
+      }
+      form.add {
+        display: flex;
+        gap: 8px;
+        margin: 0 0 6px;
+      }
+      form.add input[type="text"] {
+        flex: 1 1 auto;
+        min-width: 0;
+        min-height: 48px;
+        padding: 12px 14px;
+        font-size: 16px; /* iOS zoom prevention */
+        font-family: inherit;
+        color: var(--ink);
+        background: #fff;
+        border: 1.5px solid #c9d4e4;
+        border-radius: 10px;
+        outline: none;
+      }
+      form.add input[type="text"]::placeholder { color: #9aa5b5; }
+      form.add input[type="text"]:focus {
+        border-color: var(--navy);
+        box-shadow: 0 0 0 3px rgba(0, 65, 142, .14);
+      }
+      form.add button {
+        flex: 0 0 auto;
+        min-height: 48px;
+        min-width: 76px;
+        padding: 12px 20px;
+        font-size: 16px;
+        font-weight: 700;
+        font-family: inherit;
+        color: #fff;
+        background: var(--navy);
+        border: none;
+        border-radius: 10px;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+      }
+      form.add button:active { background: var(--navy-dark); transform: scale(.98); }
+      form.add button:disabled { opacity: .55; cursor: default; transform: none; }
 
-function render() {
-  listEl.innerHTML = '';
-  emptyEl.hidden = items.length > 0;
-  for (const it of items) {
-    const li = document.createElement('li');
-    if (it.done) li.className = 'done';
-    const cb = document.createElement('input');
-    cb.type = 'checkbox'; cb.checked = !!it.done;
-    cb.addEventListener('change', () => toggle(it, cb.checked));
-    const span = document.createElement('span');
-    span.className = 'title'; span.textContent = it.title;
-    const del = document.createElement('button');
-    del.className = 'del'; del.textContent = '×'; del.setAttribute('aria-label', '削除');
-    del.addEventListener('click', () => remove(it));
-    li.append(cb, span, del);
-    listEl.appendChild(li);
-  }
-}
+      .status {
+        min-height: 20px;
+        margin: 8px 2px 0;
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .status.error { color: var(--danger); }
+      .status button {
+        margin-left: 8px;
+        min-height: 32px;
+        padding: 4px 12px;
+        font-size: 13px;
+        font-family: inherit;
+        color: var(--navy);
+        background: #fff;
+        border: 1px solid var(--navy);
+        border-radius: 999px;
+        cursor: pointer;
+      }
 
-async function load() {
-  const my = ++seq;
-  try {
-    const res = await fetch(API + '?select=id,title,done,created_at&order=created_at.asc,id.asc', { headers });
-    if (!res.ok) return;
-    const data = await res.json();
-    if (my !== seq) return;
-    items = data;
-    render();
-  } catch (e) { /* silent */ }
-}
+      ul.list {
+        list-style: none;
+        margin: 10px 0 0;
+        padding: 0;
+      }
+      ul.list li {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 2px 6px 6px;
+        border-bottom: 1px solid var(--line);
+      }
+      ul.list li:first-child { border-top: 1px solid var(--line); }
+      label.item {
+        flex: 1 1 auto;
+        min-width: 0;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-height: 44px;
+        padding: 6px 4px;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+      }
+      label.item input[type="checkbox"] {
+        appearance: none;
+        -webkit-appearance: none;
+        flex: 0 0 auto;
+        width: 26px;
+        height: 26px;
+        margin: 0;
+        border: 2px solid #b8c6da;
+        border-radius: 7px;
+        background: #fff;
+        cursor: pointer;
+        position: relative;
+      }
+      label.item input[type="checkbox"]:checked {
+        background: var(--navy);
+        border-color: var(--navy);
+      }
+      label.item input[type="checkbox"]:checked::after {
+        content: "";
+        position: absolute;
+        left: 7px;
+        top: 3px;
+        width: 6px;
+        height: 12px;
+        border: solid #fff;
+        border-width: 0 3px 3px 0;
+        transform: rotate(45deg);
+      }
+      .title {
+        font-size: 16px;
+        line-height: 1.45;
+        word-break: break-word;
+      }
+      li.done .title {
+        color: #9aa5b5;
+        text-decoration: line-through;
+        text-decoration-thickness: 1.5px;
+      }
+      button.del {
+        flex: 0 0 auto;
+        width: 40px;
+        height: 44px;
+        min-height: 44px;
+        padding: 0;
+        font-size: 22px;
+        line-height: 1;
+        font-family: inherit;
+        color: #b3bcc9;
+        background: none;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+      }
+      button.del:active { color: var(--danger); background: #fdf1f0; }
+      @media (hover: hover) {
+        button.del:hover { color: var(--danger); }
+        form.add button:hover { background: var(--navy-dark); }
+      }
+      .empty {
+        margin: 36px 0 0;
+        text-align: center;
+        font-size: 15px;
+        color: var(--muted);
+        line-height: 1.7;
+      }
+      .count {
+        margin: 16px 2px 0;
+        font-size: 13px;
+        color: var(--muted);
+      }
 
-async function toggle(it, done) {
-  it.done = done; render();
-  try {
-    await fetch(API + '?id=eq.' + it.id, { method: 'PATCH', headers, body: JSON.stringify({ done }) });
-  } catch (e) {}
-  load();
-}
+      /* delete confirm */
+      .overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(10, 25, 47, .45);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        z-index: 50;
+      }
+      .overlay.open { display: flex; }
+      .dialog {
+        width: 100%;
+        max-width: 360px;
+        background: #fff;
+        border-radius: 16px;
+        padding: 24px 22px 18px;
+        box-shadow: 0 18px 50px rgba(0, 0, 0, .25);
+      }
+      .dialog p {
+        margin: 0;
+        font-size: 16px;
+        line-height: 1.6;
+        word-break: break-word;
+      }
+      .dialog .actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 22px;
+      }
+      .dialog button {
+        flex: 1;
+        min-height: 48px;
+        font-size: 16px;
+        font-weight: 700;
+        font-family: inherit;
+        border-radius: 10px;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .dialog .cancel {
+        color: var(--navy);
+        background: #fff;
+        border: 1.5px solid #c9d4e4;
+      }
+      .dialog .confirm {
+        color: #fff;
+        background: var(--danger);
+        border: none;
+      }
+      .dialog button:disabled { opacity: .55; cursor: default; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>やることリスト</h1>
+      <p class="sub">ひろき・りほ・あんだち君で共有</p>
+    </header>
+    <main>
 
-async function remove(it) {
-  if (!confirm('「' + it.title + '」を削除しますか？')) return;
-  items = items.filter(x => x.id !== it.id); render();
-  try {
-    await fetch(API + '?id=eq.' + it.id, { method: 'DELETE', headers });
-  } catch (e) {}
-  load();
-}
+      <form class="add" id="addForm">
+        <input type="text" id="newTitle" placeholder="やることを入力" maxlength="200"
+               autocomplete="off" enterkeyhint="done" aria-label="やることを入力" />
+        <button type="submit" id="addBtn">追加</button>
+      </form>
 
-document.getElementById('form').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const title = inputEl.value.trim();
-  if (!title) return;
-  addBtn.disabled = true;
-  try {
-    const res = await fetch(API, { method: 'POST', headers: { ...headers, 'Prefer': 'return=representation' }, body: JSON.stringify({ title }) });
-    if (res.ok) { inputEl.value = ''; await load(); }
-    else alert('追加できませんでした。少し待ってからもう一度試してください。');
-  } catch (err) {
-    alert('追加できませんでした。通信を確認してください。');
-  } finally { addBtn.disabled = false; inputEl.focus(); }
-});
+      <p class="status" id="status" role="status" aria-live="polite">読み込み中…</p>
 
-load();
-setInterval(() => { if (!document.hidden) load(); }, 10000);
-document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
-window.addEventListener('focus', load);
-</script>
-</body>
+      <ul class="list" id="list"></ul>
+      <p class="empty" id="empty" hidden>まだ何もありません。<br />上の欄から追加してね。</p>
+      <p class="count" id="count" hidden></p>
+    </main>
+
+    <div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="dialogText">
+      <div class="dialog">
+        <p id="dialogText"></p>
+        <div class="actions">
+          <button type="button" class="cancel" id="cancelDelete">キャンセル</button>
+          <button type="button" class="confirm" id="confirmDelete">削除</button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        "use strict";
+
+        var API = "https://ebxxwmljikmrapvoahdr.supabase.co/rest/v1/todos";
+        var KEY = "sb_publishable_AiXR3mjxb-T79bK853hGmw_eVxLBlIb";
+        var HEADERS = {
+          "apikey": KEY,
+          "Authorization": "Bearer " + KEY,
+          "Content-Type": "application/json"
+        };
+
+        var form = document.getElementById("addForm");
+        var input = document.getElementById("newTitle");
+        var addBtn = document.getElementById("addBtn");
+        var statusEl = document.getElementById("status");
+        var listEl = document.getElementById("list");
+        var emptyEl = document.getElementById("empty");
+        var countEl = document.getElementById("count");
+        var overlay = document.getElementById("overlay");
+        var dialogText = document.getElementById("dialogText");
+        var cancelBtn = document.getElementById("cancelDelete");
+        var confirmBtn = document.getElementById("confirmDelete");
+
+        var todos = [];
+        var loaded = false;
+        var mutations = 0;      // in-flight writes; polling waits for them
+        var pendingDelete = null;
+
+        function setStatus(text, isError, withRetry) {
+          statusEl.className = "status" + (isError ? " error" : "");
+          statusEl.textContent = text || "";
+          if (withRetry) {
+            var b = document.createElement("button");
+            b.type = "button";
+            b.textContent = "再読み込み";
+            b.addEventListener("click", function () { load(true); });
+            statusEl.appendChild(b);
+          }
+        }
+
+        function render() {
+          listEl.textContent = "";
+          todos.forEach(function (todo) {
+            var li = document.createElement("li");
+            if (todo.done) li.className = "done";
+
+            var label = document.createElement("label");
+            label.className = "item";
+
+            var box = document.createElement("input");
+            box.type = "checkbox";
+            box.checked = !!todo.done;
+            box.setAttribute("aria-label", todo.title + " を完了にする");
+            box.addEventListener("change", function () {
+              toggle(todo, box.checked);
+            });
+
+            var span = document.createElement("span");
+            span.className = "title";
+            span.textContent = todo.title;
+
+            label.appendChild(box);
+            label.appendChild(span);
+
+            var del = document.createElement("button");
+            del.type = "button";
+            del.className = "del";
+            del.textContent = "×";
+            del.setAttribute("aria-label", todo.title + " を削除");
+            del.addEventListener("click", function () { askDelete(todo); });
+
+            li.appendChild(label);
+            li.appendChild(del);
+            listEl.appendChild(li);
+          });
+
+          emptyEl.hidden = !(loaded && todos.length === 0);
+          if (loaded && todos.length > 0) {
+            var remaining = todos.filter(function (t) { return !t.done; }).length;
+            countEl.hidden = false;
+            countEl.textContent = remaining === 0
+              ? "全部終わった！（全" + todos.length + "件）"
+              : "残り " + remaining + " 件（全" + todos.length + "件）";
+          } else {
+            countEl.hidden = true;
+          }
+        }
+
+        function request(method, url, body) {
+          var opts = { method: method, headers: HEADERS };
+          if (body !== undefined) opts.body = JSON.stringify(body);
+          return fetch(url, opts).then(function (res) {
+            if (!res.ok) throw new Error("HTTP " + res.status);
+            if (res.status === 204) return null;
+            return res.json();
+          });
+        }
+
+        function load(manual) {
+          if (mutations > 0 && !manual) return Promise.resolve();
+          return request("GET", API + "?select=id,title,done,created_at&order=created_at.asc")
+            .then(function (rows) {
+              if (mutations > 0 && !manual) return; // a write started meanwhile
+              todos = Array.isArray(rows) ? rows : [];
+              loaded = true;
+              setStatus("");
+              render();
+            })
+            .catch(function () {
+              if (!loaded) {
+                setStatus("読み込めませんでした。通信を確認してね。", true, true);
+              } else if (manual) {
+                setStatus("更新できませんでした。", true, true);
+              }
+              // silent poll failures keep showing the current list
+            });
+        }
+
+        function add(title) {
+          mutations++;
+          addBtn.disabled = true;
+          var headers = {};
+          for (var k in HEADERS) headers[k] = HEADERS[k];
+          headers["Prefer"] = "return=representation";
+          fetch(API, {
+            method: "POST",
+            headers: headers,
+            body: JSON.stringify({ title: title, done: false })
+          })
+            .then(function (res) {
+              if (!res.ok) throw new Error("HTTP " + res.status);
+              return res.json();
+            })
+            .then(function (rows) {
+              if (rows && rows[0]) todos.push(rows[0]);
+              loaded = true;
+              setStatus("");
+              render();
+            })
+            .catch(function () {
+              setStatus("追加できませんでした。もう一度試してね。", true, false);
+              input.value = title; // give the text back
+            })
+            .then(function () {
+              mutations--;
+              addBtn.disabled = false;
+            });
+        }
+
+        function toggle(todo, done) {
+          var before = todo.done;
+          todo.done = done;
+          render();
+          mutations++;
+          request("PATCH", API + "?id=eq." + encodeURIComponent(todo.id), { done: done })
+            .catch(function () {
+              todo.done = before;
+              render();
+              setStatus("更新できませんでした。", true, true);
+            })
+            .then(function () { mutations--; });
+        }
+
+        function askDelete(todo) {
+          pendingDelete = todo;
+          dialogText.textContent = "「" + todo.title + "」を削除しますか？";
+          confirmBtn.disabled = false;
+          overlay.classList.add("open");
+          cancelBtn.focus();
+        }
+
+        function closeDialog() {
+          overlay.classList.remove("open");
+          pendingDelete = null;
+        }
+
+        cancelBtn.addEventListener("click", closeDialog);
+        overlay.addEventListener("click", function (e) {
+          if (e.target === overlay) closeDialog();
+        });
+        document.addEventListener("keydown", function (e) {
+          if (e.key === "Escape" && overlay.classList.contains("open")) closeDialog();
+        });
+
+        confirmBtn.addEventListener("click", function () {
+          var todo = pendingDelete;
+          if (!todo) return;
+          confirmBtn.disabled = true;
+          mutations++;
+          request("DELETE", API + "?id=eq." + encodeURIComponent(todo.id))
+            .then(function () {
+              todos = todos.filter(function (t) { return t.id !== todo.id; });
+              setStatus("");
+              render();
+              closeDialog();
+            })
+            .catch(function () {
+              closeDialog();
+              setStatus("削除できませんでした。", true, true);
+            })
+            .then(function () { mutations--; });
+        });
+
+        form.addEventListener("submit", function (e) {
+          e.preventDefault();
+          var title = input.value.trim();
+          if (!title) { input.focus(); return; }
+          input.value = "";
+          add(title);
+          input.focus();
+        });
+
+        render();
+        load(true);
+
+        // Auto-refresh every 10s while the page is visible,
+        // and right away when coming back to the page.
+        // The input field is never touched by refreshes.
+        setInterval(function () {
+          if (document.visibilityState === "visible") load(false);
+        }, 10000);
+        document.addEventListener("visibilitychange", function () {
+          if (document.visibilityState === "visible") load(false);
+        });
+        window.addEventListener("focus", function () { load(false); });
+      })();
+    </script>
+  </body>
 </html>
