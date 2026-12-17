@@ -8,13 +8,23 @@
 <style>
   * { box-sizing: border-box; }
   body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif; background: #fff; color: #1a1a1a; }
-  main { max-width: 560px; margin: 0 auto; padding: 12px 12px 24px; }
-  h1 { font-size: 17px; color: #00418e; margin: 2px 0 12px; }
-  section { border: 1px solid #d7e0ec; border-radius: 10px; padding: 8px 10px; margin-bottom: 16px; }
-  h2 { font-size: 14px; color: #00418e; margin: 0 0 4px; }
-  p.row { margin: 1px 0; font-size: 13.5px; line-height: 1.45; }
-  p.row b { color: #00418e; font-size: 12px; }
-  .point { margin: 4px 0 0; font-size: 12px; color: #555; line-height: 1.45; }
+  main { max-width: 560px; margin: 0 auto; padding: 14px 12px 28px; }
+  h1 { font-size: 19px; color: #00418e; margin: 2px 0 14px; }
+  section { border: 1px solid #d7e0ec; border-radius: 12px; padding: 10px 12px; margin-bottom: 24px; }
+  .head { display: flex; align-items: center; gap: 8px; }
+  h2 { font-size: 16px; color: #00418e; margin: 0; flex: 1; }
+  button.check { flex: none; width: 44px; height: 44px; border-radius: 50%; border: 2px solid #00418e; background: #fff; color: #00418e; font-size: 20px; line-height: 1; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  button.check.on { background: #00418e; color: #fff; }
+  button.check:active { transform: scale(0.92); }
+  .row { display: flex; align-items: center; gap: 8px; margin: 2px 0; }
+  .row p { flex: 1; margin: 0; font-size: 15.5px; line-height: 1.5; }
+  .row p b { color: #00418e; font-size: 13px; }
+  button.mini { flex: none; width: 40px; height: 40px; border-radius: 50%; border: 1.5px solid #9db8d4; background: #fff; color: #00418e; font-size: 16px; line-height: 1; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  button.mini.on { background: #00418e; border-color: #00418e; color: #fff; }
+  button.mini:active { transform: scale(0.92); }
+  .done p, .done h2 { text-decoration: line-through; color: #9aa5b1; }
+  .done p b { color: #9aa5b1; }
+  .point { margin: 6px 0 0; font-size: 13px; color: #555; line-height: 1.5; }
   .point::before { content: "ポイント："; font-weight: bold; color: #00418e; }
 </style>
 </head>
@@ -22,58 +32,95 @@
 <main>
   <h1>4日間コーデ</h1>
 
-  <section>
-    <h2>朝・移動用</h2>
-    <p class="row"><b>上（アウター）</b> 防風フリース／L.L.Beanのスウェット</p>
-    <p class="row"><b>上（インナー）</b> ヒートテック長袖／モンベルアルファ</p>
-    <p class="row"><b>下</b> 無印の起毛ズボン（タイツなし）／登山靴</p>
-    <p class="row"><b>小物</b> 手袋</p>
+  <section data-scene="0">
+    <div class="head"><h2>朝・移動用</h2><button class="check" data-day="0" aria-label="朝・移動用の準備完了">✓</button></div>
+    <div class="row" data-row="0-0"><p><b>上（アウター）</b> 防風フリース／L.L.Beanのスウェット</p><button class="mini" data-cat="0-0" aria-label="上（アウター）の準備完了">✓</button></div>
+    <div class="row" data-row="0-1"><p><b>上（インナー）</b> ヒートテック長袖／モンベルアルファ</p><button class="mini" data-cat="0-1" aria-label="上（インナー）の準備完了">✓</button></div>
+    <div class="row" data-row="0-2"><p><b>下</b> 無印の起毛ズボン（タイツなし）／登山靴</p><button class="mini" data-cat="0-2" aria-label="下の準備完了">✓</button></div>
+    <div class="row" data-row="0-3"><p><b>小物</b> 手袋</p><button class="mini" data-cat="0-3" aria-label="小物の準備完了">✓</button></div>
     <p class="point">ワークマンの起毛靴は鞄の中。</p>
   </section>
 
-  <section>
-    <h2>1日目｜移動＋オンネトーでスノーシュー</h2>
-    <p class="row"><b>上（アウター）</b> 防風フリース</p>
-    <p class="row"><b>上（インナー）</b> ヒートテック長袖／モンベルアルファ</p>
-    <p class="row"><b>下</b> 無印の起毛ズボン／薄手のタイツ／登山靴</p>
-    <p class="row"><b>小物</b> ニット帽／手袋／ネックウォーマー</p>
+  <section data-scene="1">
+    <div class="head"><h2>1日目｜移動＋オンネトーでスノーシュー</h2><button class="check" data-day="1" aria-label="1日目｜移動＋オンネトーでスノーシューの準備完了">✓</button></div>
+    <div class="row" data-row="1-0"><p><b>上（アウター）</b> 防風フリース</p><button class="mini" data-cat="1-0" aria-label="上（アウター）の準備完了">✓</button></div>
+    <div class="row" data-row="1-1"><p><b>上（インナー）</b> ヒートテック長袖／モンベルアルファ</p><button class="mini" data-cat="1-1" aria-label="上（インナー）の準備完了">✓</button></div>
+    <div class="row" data-row="1-2"><p><b>下</b> 無印の起毛ズボン／薄手のタイツ／登山靴</p><button class="mini" data-cat="1-2" aria-label="下の準備完了">✓</button></div>
+    <div class="row" data-row="1-3"><p><b>小物</b> ニット帽／手袋／ネックウォーマー</p><button class="mini" data-cat="1-3" aria-label="小物の準備完了">✓</button></div>
   </section>
 
-  <section>
-    <h2>2日目｜雌阿寒岳の冬山登山</h2>
-    <p class="row"><b>上（アウター）</b> ハードシェル／モンベルの黄色の綿パーカー</p>
-    <p class="row"><b>上（インナー）</b> スティーブアランのセーター／薄いインナーシャツ</p>
-    <p class="row"><b>下</b> 防水パンツ／厚手のタイツ／登山靴／アイゼン</p>
-    <p class="row"><b>小物</b> ニット帽／厚手グローブ／ネックウォーマー</p>
+  <section data-scene="2">
+    <div class="head"><h2>2日目｜雌阿寒岳の冬山登山</h2><button class="check" data-day="2" aria-label="2日目｜雌阿寒岳の冬山登山の準備完了">✓</button></div>
+    <div class="row" data-row="2-0"><p><b>上（アウター）</b> ハードシェル／モンベルの黄色の綿パーカー</p><button class="mini" data-cat="2-0" aria-label="上（アウター）の準備完了">✓</button></div>
+    <div class="row" data-row="2-1"><p><b>上（インナー）</b> スティーブアランのセーター／薄いインナーシャツ</p><button class="mini" data-cat="2-1" aria-label="上（インナー）の準備完了">✓</button></div>
+    <div class="row" data-row="2-2"><p><b>下</b> 防水パンツ／厚手のタイツ／登山靴／アイゼン</p><button class="mini" data-cat="2-2" aria-label="下の準備完了">✓</button></div>
+    <div class="row" data-row="2-3"><p><b>小物</b> ニット帽／厚手グローブ／ネックウォーマー</p><button class="mini" data-cat="2-3" aria-label="小物の準備完了">✓</button></div>
   </section>
 
-  <section>
-    <h2>3日目｜フリー日・街歩き・ドライブ</h2>
-    <p class="row"><b>上（アウター）</b> 防風フリース／モンベルの黄色の綿パーカー</p>
-    <p class="row"><b>上（インナー）</b> スティーブアランのセーター／薄いインナーシャツ</p>
-    <p class="row"><b>下</b> 無印の起毛ズボン／薄手のタイツ／ワークマンの起毛靴</p>
-    <p class="row"><b>小物</b> ニット帽／手袋／ネックウォーマー</p>
+  <section data-scene="3">
+    <div class="head"><h2>3日目｜フリー日・街歩き・ドライブ</h2><button class="check" data-day="3" aria-label="3日目｜フリー日・街歩き・ドライブの準備完了">✓</button></div>
+    <div class="row" data-row="3-0"><p><b>上（アウター）</b> 防風フリース／モンベルの黄色の綿パーカー</p><button class="mini" data-cat="3-0" aria-label="上（アウター）の準備完了">✓</button></div>
+    <div class="row" data-row="3-1"><p><b>上（インナー）</b> スティーブアランのセーター／薄いインナーシャツ</p><button class="mini" data-cat="3-1" aria-label="上（インナー）の準備完了">✓</button></div>
+    <div class="row" data-row="3-2"><p><b>下</b> 無印の起毛ズボン／薄手のタイツ／ワークマンの起毛靴</p><button class="mini" data-cat="3-2" aria-label="下の準備完了">✓</button></div>
+    <div class="row" data-row="3-3"><p><b>小物</b> ニット帽／手袋／ネックウォーマー</p><button class="mini" data-cat="3-3" aria-label="小物の準備完了">✓</button></div>
   </section>
 
-  <section>
-    <h2>4日目｜カヌー＋観光＋帰りの飛行機</h2>
-    <p class="row"><b>上（アウター）</b> ハードシェル／モンベルの黄色のパーカー</p>
-    <p class="row"><b>上（インナー）</b> スティーブアランのセーター／厚手のインナー</p>
-    <p class="row"><b>下</b> 防水パンツ／厚手のタイツ／登山靴／靴下二枚履き</p>
-    <p class="row"><b>小物</b> ニット帽／厚手グローブ／ネックウォーマー</p>
+  <section data-scene="4">
+    <div class="head"><h2>4日目｜カヌー＋観光＋帰りの飛行機</h2><button class="check" data-day="4" aria-label="4日目｜カヌー＋観光＋帰りの飛行機の準備完了">✓</button></div>
+    <div class="row" data-row="4-0"><p><b>上（アウター）</b> ハードシェル／モンベルの黄色のパーカー</p><button class="mini" data-cat="4-0" aria-label="上（アウター）の準備完了">✓</button></div>
+    <div class="row" data-row="4-1"><p><b>上（インナー）</b> スティーブアランのセーター／厚手のインナー</p><button class="mini" data-cat="4-1" aria-label="上（インナー）の準備完了">✓</button></div>
+    <div class="row" data-row="4-2"><p><b>下</b> 防水パンツ／厚手のタイツ／登山靴／靴下二枚履き</p><button class="mini" data-cat="4-2" aria-label="下の準備完了">✓</button></div>
+    <div class="row" data-row="4-3"><p><b>小物</b> ニット帽／厚手グローブ／ネックウォーマー</p><button class="mini" data-cat="4-3" aria-label="小物の準備完了">✓</button></div>
   </section>
 
-  <section>
-    <h2>ホテル内</h2>
-    <p class="row"><b>上（アウター）</b> L.L.Beanのスウェット</p>
-    <p class="row"><b>下</b> 無印の薄い黒パンツ</p>
+  <section data-scene="5">
+    <div class="head"><h2>ホテル内</h2><button class="check" data-day="5" aria-label="ホテル内の準備完了">✓</button></div>
+    <div class="row" data-row="5-0"><p><b>上（アウター）</b> L.L.Beanのスウェット</p><button class="mini" data-cat="5-0" aria-label="上（アウター）の準備完了">✓</button></div>
+    <div class="row" data-row="5-1"><p><b>下</b> 無印の薄い黒パンツ</p><button class="mini" data-cat="5-1" aria-label="下の準備完了">✓</button></div>
   </section>
 
-  <section>
-    <h2>寝る時</h2>
-    <p class="row"><b>上（アウター）</b> L.L.Beanのスウェット</p>
-    <p class="row"><b>下</b> 無印の薄い黒パンツ</p>
+  <section data-scene="6">
+    <div class="head"><h2>寝る時</h2><button class="check" data-day="6" aria-label="寝る時の準備完了">✓</button></div>
+    <div class="row" data-row="6-0"><p><b>上（アウター）</b> L.L.Beanのスウェット</p><button class="mini" data-cat="6-0" aria-label="上（アウター）の準備完了">✓</button></div>
+    <div class="row" data-row="6-1"><p><b>下</b> 無印の薄い黒パンツ</p><button class="mini" data-cat="6-1" aria-label="下の準備完了">✓</button></div>
   </section>
 </main>
+<script>
+(function () {
+  var KEY = 'outfit-checks-v1';
+  var state = {};
+  try { state = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { state = {}; }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+  function apply() {
+    document.querySelectorAll('section[data-scene]').forEach(function (sec) {
+      var i = sec.getAttribute('data-scene');
+      var dayOn = !!state['day:' + i];
+      var btn = sec.querySelector('button.check');
+      if (btn) btn.classList.toggle('on', dayOn);
+      sec.querySelectorAll('.row').forEach(function (row) {
+        var id = row.getAttribute('data-row');
+        var catOn = !!state['cat:' + id];
+        var mini = row.querySelector('button.mini');
+        if (mini) mini.classList.toggle('on', catOn);
+        row.classList.toggle('done', dayOn || catOn);
+      });
+      sec.querySelector('.head').classList.toggle('done', dayOn);
+    });
+  }
+  document.querySelectorAll('button.check').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var k = 'day:' + btn.getAttribute('data-day');
+      state[k] = !state[k]; save(); apply();
+    });
+  });
+  document.querySelectorAll('button.mini').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var k = 'cat:' + btn.getAttribute('data-cat');
+      state[k] = !state[k]; save(); apply();
+    });
+  });
+  apply();
+})();
+</script>
 </body>
 </html>
