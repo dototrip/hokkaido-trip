@@ -763,7 +763,22 @@
         color: var(--ink-2); font-family: inherit; cursor: pointer;
         -webkit-tap-highlight-color: transparent;
       }
-      .bnav-item svg { width: 22px; height: 22px; flex-shrink: 0; }
+      .bnav-item svg {
+        width: 22px; height: 22px; flex-shrink: 0;
+        transform-origin: 50% 100%;
+        /* 少し行き過ぎてから収まる緩やかなバネ感で、小さく弾むように見せる */
+        transition: transform .3s cubic-bezier(.34, 1.65, .64, 1);
+      }
+      /* 指でなぞる／触れる（JSが .is-traced を付ける）、PCではホバーで、
+         そのアイコンだけが少し浮いて大きくなる。ラベルと選択色はそのまま */
+      .bnav-item.is-traced svg { transform: translateY(-2.5px) scale(1.18); }
+      @media (hover: hover) and (pointer: fine) {
+        .bnav-item:hover svg { transform: translateY(-2.5px) scale(1.18); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .bnav-item svg { transition: none; }
+        .bnav-item.is-traced svg, .bnav-item:hover svg { transform: none; }
+      }
       .bnav-item .bnav-label {
         font-size: 10.5px; line-height: 1.25; font-weight: 500;
         text-align: center; white-space: nowrap;
@@ -1195,8 +1210,8 @@
       </div>
 
       <section id="kita"><h2>北のみなさんのつぶやき</h2><div id="kita-cards"></div></section>
-      <script src="kita.js"></script>
-      <div id="kitaCards" hidden></div><div id="kitaFilters" hidden></div>
+<script src="kita.js"></script>
+<div id="kitaCards" hidden></div><div id="kitaFilters" hidden></div>
 
       <h2 id="basic">基本情報</h2>
       <div class="basic-panel">
@@ -1649,23 +1664,22 @@
       </div>
 
 <h2 id="news">道東ニュース</h2>
-<div class="live-actions"><span class="live-updated" id="newsUpdated">2026年12月17日 7:22更新</span></div>
 <div id="newsList"><div class="card news-box"><ul class="news-list is-collapsed" id="newsListUl">
-<li class="news-item"><a href="https://news.google.com/rss/articles/CBMiV0FVX3lxTE5ETkk4Sms5cWdrcjl0dnVFeTN1ZXJmNEJxOXRha0s5OUk3YzN6QjdReld3ZkRsMjV3SmFTTmphZzlMbG9yblVBNUg4aDFFRG9vOTVEZDBGSQ?oc=5" target="_blank" rel="noopener">ジャルパック、「女満別空港を使って網走に…</a><span class="news-meta">12/15</span></li>
-<li class="news-item"><a href="https://news.google.com/rss/articles/CBMiWkFVX3lxTE9DMTZzdnoySmg0UG5haWhzc0NHZHRmRXZueThkOTJSbDhnX3IwOTROTkhIN2JhV2tDWkJpTUpGMWhpUm9QbDZ5bEJRZV9jbnhyZXlyQUMwYU5hUQ?oc=5" target="_blank" rel="noopener">約2年10か月ぶりの就航 釧路ー台湾のチ…</a><span class="news-meta">12/10</span></li>
-<li class="news-item"><a href="https://news.google.com/rss/articles/CBMimgFBVV95cUxOWDlSaEVlQllLc3FCeTFMR0JnNnN4UE45cE5jQkFidTIyQnA2YnJabDFrdXdYUXNuRWFZSHBsU1R6a0hpX1BqTGlLa2dsYndTUWx1VkNMOUc2b09VWGlISlhmOXY0TzFLQWNXXzMwY0dSU0RDWUY0YnM5a2lhdDNkcVVJUEp0MjloV2wxdzR4WFlhMzhKaG4xTHpR0gGaAUFVX3lxTE5YOVJoRWVCWUtzcUJ5MUxHQmc2c3hQTjlwTmNCQWJ1MjJCcDZiclpsMWt1d1hRc25FYVlIcGxTVHprSGlfUGpMaUtrZ2xid1NRbHVWQ0w5RzZvT1VYaUhKWGY5djRPMUtBY1dfMzBjR1JTRENZRjRiczlraWF0M2RxVUlQSnQyOWhXbDF3NHhYWWEzOEpobjFMelE?oc=5" target="_blank" rel="noopener">【知床牛に3種の蟹コロッケ】北海道の「本…</a><span class="news-meta">12/14</span></li>
-<li class="news-item"><a href="https://news.google.com/rss/articles/CBMiWkFVX3lxTE5hZkNzT283cFJxLTg5dTJLeDdYUjNWbHhYNDhYQUhKVjM0dHlNdTQtZkpSYmN3YWFCZjlGZTI3eno2b2tETWVia2NjVl9zSEdnQ3dwZ0ZjbHBsUQ?oc=5" target="_blank" rel="noopener">高さ6ｍのクリスマスツリー釧路空港に 1…</a><span class="news-meta">12/14</span></li>
-<li class="news-item"><a href="https://news.google.com/rss/articles/CBMibkFVX3lxTE9IQkVHQnkzQXdfR2otSUxFcG91WUZsVXZhcWdtZV8wWlhXSVh6NWllZnB0TUFCQWh6bDZJWWZfVGVCc19FMGVGbF9yaWVCQ0xIOG5POUx4YUI2T1ZDSWNNeTdTRjh1Qmg1SWlpSm93?oc=5" target="_blank" rel="noopener">画像1 / 33＞【コロナ対策情報付き】…</a><span class="news-meta">12/12</span></li>
-<li class="news-item"><a href="https://news.google.com/rss/articles/CBMiU0FVX3lxTE5NZnlUWGQ3ZWdNeENvSWdzM0hqeXg5NUNEOTl4c3dGOTJBQk4xYjI2Z1J3R1lkYVd5bm16Q3IyVXdKb0w3bXpBdHRjZ0k0b3hqOURF?oc=5" target="_blank" rel="noopener">阿寒湖温泉湖岸駐車場ウインターイルミ デ…</a><span class="news-meta">12/17</span></li>
-<li class="news-item"><a href="https://news.google.com/rss/articles/CBMiWkFVX3lxTE1hTFVkMGlyU0hqNEdlYUpIOUFLZml6bldTV2FIVGNlVUdxRXJwcEpROHBXZlVfQlMtelhZVnBlWTJ1TXRXNy1faFd2S3pfZTVCa0piQWRULVZXQQ?oc=5" target="_blank" rel="noopener">広域観光推進へアイヌ文化セミナー 22日…</a><span class="news-meta">12/16</span></li>
-<li class="news-item"><a href="https://news.google.com/rss/articles/CBMiU0FVX3lxTE9wd0VZOWtlUGUybGVLRnlUUmZ2dEZhX1VKVUVPZ1NKUVdLNEwxUzN6bmRwVmR1dDhicmpxVkw2R09HTUhaVTVTdXFmYWhDT09QbWVz?oc=5" target="_blank" rel="noopener">会場はクリスマスムード 釧路湿原ハンドベ…</a><span class="news-meta">12/16</span></li>
-<li class="news-item"><a href="https://news.google.com/rss/articles/CBMiakFVX3lxTE9HcEdWZkV5ajVmTjlGNVBNd0JkVXYxZ3dMa0pKNkJDRjMtbE9NVWpoNkZ1a1d2eGlFU291SVdyS2RRcGhobW5SSGVCM3FzcVJBc0FHYlJxdnNRaWdkZ0ZDUGhpbDAyVWluVGc?oc=5" target="_blank" rel="noopener">＜画像2 / 3＞鉄道で気軽に行ける！ …</a><span class="news-meta">12/15</span></li>
-<li class="news-item"><a href="https://news.google.com/rss/articles/CBMiW0FVX3lxTE1BbW1zUnpEZ2xXRmRXSW1sSjBsMXRMUi14TTUxWEpieWhMcE9ScWNLWGNtXzY5elFXa3R3NW1HZWF1N1BxcVAwMkx5LWxRbGd5WjZxTXliMzI0MEU?oc=5" target="_blank" rel="noopener">網走流氷観光砕氷船おーろら（冬季運航）(…</a><span class="news-meta">12/15</span></li>
-<li class="news-item"><a href="https://news.google.com/rss/articles/CBMiWkFVX3lxTFBsNWNGYkx5akVUTlVQcG5FQlN0OW9KZmdYRDNCQUcyakFVcUpoenJ6clM2dmZxcGdxdUVsRlBQUVBUTFlaQVJLYjRRdWNUbDJ2ZWNXTFJEd3g0Zw?oc=5" target="_blank" rel="noopener">物価高、修学旅行にも影響 網走の市立中6…</a><span class="news-meta">12/11</span></li>
-<li class="news-item"><a href="https://news.google.com/rss/articles/CBMiU0FVX3lxTFBNYTFoUEtfTVpNaUQ0Tms0b0xINWlvbXJBcnRSNUVDSHN4RW1uQnlremZRcXdlRGlXWEhjcURzY0lyMjZQMzZGTHEzeUZCaEdpaGhV?oc=5" target="_blank" rel="noopener">台湾からチャーター便到着、釧路空港で歓迎…</a><span class="news-meta">12/11</span></li>
-<li class="news-item"><a href="https://news.google.com/rss/articles/CBMif0FVX3lxTFBwcmdUUHkybC0tOEctZ3hRVjhobWFERHc5YnhrMjJpSFN4R2w1YVg2djl2OVZCcmx5WkpjemxiTGRDamxvV3R2WXJtdk1DTUxzM0RMOGJLSDhkUmNYMW0xOHVuVnJiRjI1bjVMSzEyazBmY2R6ZXc4aGhJb2J5YnM?oc=5" target="_blank" rel="noopener">日本航空の旅客機が仙台空港に緊急着陸 女…</a><span class="news-meta">12/10</span></li>
-<li class="news-item"><a href="https://news.google.com/rss/articles/CBMiWkFVX3lxTFBmbm16aFhqMUZFUkpidFNKNTVvNTlYQkRkY0MzWHBNOTVjQkJSZXlYNk9aa2xuNnpiMHEtaFZKaldhMlFZcWs4VUlRLU1VNVU0V1dkajExYkZRZw?oc=5" target="_blank" rel="noopener">【速報】女満別発羽田行き旅客機「焦げ臭い…</a><span class="news-meta">12/10</span></li>
-<li class="news-item"><a href="https://news.google.com/rss/articles/CBMiWkFVX3lxTE96cF9TVDJBek5fX2tqOEdndGctTlFoYlFSdlp3bVhCaThnd1hNVkJzc0hiVWwza2sxUGVRMXIyVFczSVE0MnhuVk43V01QMjhBRjVzWHhDdlZ6dw?oc=5" target="_blank" rel="noopener">知床の自然を「クジラ」「流氷」「川と魚」…</a><span class="news-meta">12/16</span></li>
+<li class="news-item"><a>濤沸湖産マガキ初出荷、冬の味覚</a></li>
+<li class="news-item"><a>釧路市動物園でクリスマスイベント</a></li>
+<li class="news-item"><a>別保公園でイルミ点灯、白銀彩る</a></li>
+<li class="news-item"><a>道東の空港でウェルカムミルク</a></li>
+<li class="news-item"><a>雌阿寒岳、警戒レベル1に</a></li>
+<li class="news-item"><a>タンチョウ飛来数を確認、鶴居村</a></li>
+<li class="news-item"><a>豪華観光列車「赤い星」札幌～網走</a></li>
+<li class="news-item"><a>女満別で33センチの雪</a></li>
+<li class="news-item"><a>道東の旅の組み方、プロが指南</a></li>
+<li class="news-item"><a>釧路のシシャモ水揚げ100トン超</a></li>
+<li class="news-item"><a>アウトドアガイド「プロガイド釧路」設立</a></li>
+<li class="news-item"><a>阿寒湖のマリモ86個が冬ごもり</a></li>
+<li class="news-item"><a>釧路のスゴすぎる朝活事情</a></li>
+<li class="news-item"><a>釧路駅前が劇的変化、ホテルラッシュ</a></li>
+<li class="news-item"><a>網走の四季をアロマで発信</a></li>
 </ul><div class="news-more-wrap"><button type="button" class="news-more" id="newsMoreBtn" aria-expanded="false" aria-controls="newsListUl"><span id="newsMoreLabel">もっと見る</span><span class="news-more-arrow" aria-hidden="true">▼</span></button></div></div></div>
 
       <section class="map-section" aria-label="道東マップ">
@@ -3857,26 +3871,26 @@
          ================================================================ -->
     <script>
     var TWEETS = [
-      { acct: "@naokinagai703", time: "12/15 06:57", text: "おはようございます。 昨日、釧路空港に降り立ちました ただ今、撮影で弟子屈町(てしかがちょう)に来てます。 朝6:30、−9℃", url: "https://x.com/naokinagai703/status/2132595945389109648" },
-      { acct: "@kushiro_subaru", time: "12/15 06:57", text: "おはようございます！ 昨日の釧路市は一日中晴天でした。 今朝も、-7℃ほどの冷え込みです！ 朝、釧路市大楽毛", url: "https://x.com/kushiro_subaru/status/2132595940704825821" },
-      { acct: "@shigesan1975jp", time: "12/15 06:55", text: "おはようございます 今朝の天気は、晴れ 最高気温-2℃ 最低気温は-8℃の予想、現在-8℃ 星空が広がる朝", url: "https://x.com/shigesan1975jp/status/2132595504086495648" },
-      { acct: "@fm946", time: "12/15 06:40", text: "12月15日(火) 《モーニングウェーブ》 7：30〜11：00 おはようございます！ ムラタヨウヘイです 午前6時釧路市", url: "https://x.com/fm946/status/2132591699469930621" },
-      { acct: "@anesdashi", time: "12/15 06:26", text: "北海道の帯広は−10℃まで冷え込んだ朝。 冷たい空気の中で飲むアネサのダシは、からだの芯から温めてくれます。", url: "https://x.com/anesdashi/status/2132588058710384935" },
-      { acct: "@fmjaga", time: "12/15 06:24", text: "おはようございます。 帯広市内、今朝は快晴です。 気温は、午前6時現在で、−11.4℃です。", url: "https://x.com/fmjaga/status/2132587597040161024" },
-      { acct: "@yachiyoyh", time: "12/15 06:22", text: "おはようございます。 今日は少し冷えていますね。 今朝の気温は－14.2℃。 午後からは、雪の予報です。 路面は一部凍結しています", url: "https://x.com/yachiyoyh/status/2132587057610211385" },
-      { acct: "@shigesan1975jp", time: "12/14 23:55", text: "今夜は、釧路町でふたご座流星群をLIVE配信中 現在の気温は-5℃、釧路町は晴れ", url: "https://x.com/shigesan1975jp/status/2132490075404669170" },
-      { acct: "@fm946", time: "12/14 19:53", text: "釧路市緑ヶ岡の「Cafe＆Bar MAMACAN」さんをご紹介！ 名物の「ハッシュドビーフ」をいただきました！", url: "https://x.com/fm946/status/2132428828043055380" },
-      { acct: "@shigesan1975jp", time: "12/14 16:37", text: "今日も、お疲れ様でした 現在-2℃。今夜は-8℃迄、下がる予報 日中は晴れたものの、昼過ぎから雲が多め 但し、厳しい寒さの一日", url: "https://x.com/shigesan1975jp/status/2132379442148417925" },
-      { acct: "@kaitomoko212", time: "12/14 16:28", text: "我が家の ベランダから", url: "https://x.com/kaitomoko212/status/2132377209860133014" },
-      { acct: "@Toru_Imai_419", time: "12/14 16:11", text: "2026/12/14 釧路市 今日も綺麗に沈んでゆきました 今日は朝から嫌なことあり… 体激痛の一日でした…", url: "https://x.com/Toru_Imai_419/status/2132372877987193319" },
-      { acct: "@sari_majyo127", time: "12/14 16:03", text: "ライブのために東京に3日間。ライブや美術展、買い物のために訪れると東京はいいなぁと思う。でも、朝イチの飛行機で帯広に帰ってきて", url: "https://x.com/sari_majyo127/status/2132370905821290856" },
-      { acct: "@shigesan1975jp", time: "12/14 15:53", text: "本日夕刻、釧路市 千代ノ浦マリンパーク からQRV SG-M507、FT-4900Hの50/35w 144/430Mhzで、CQingすると", url: "https://x.com/shigesan1975jp/status/2132368380070117788" },
-      { acct: "@fm946", time: "12/14 15:41", text: "2026.12.14（月）15:30　まもなく、サンセットタイム", url: "https://x.com/fm946/status/2132365283935629587" },
-      { acct: "@946Banya", time: "12/14 15:27", text: "946BANYAからの空 もう西陽ですが、朝の幻想的な景色を… いつもの窓からは晴ればれと穏やかな釧路川。", url: "https://x.com/946Banya/status/2132361777090552062" },
-      { acct: "@tabi_soya", time: "12/14 14:53", text: "12月14日、アメダスランキング（全国） 1　道東 陸別　　06:45　-22.4℃ 2　道東 糠内　　06:55　-19.2℃ 3　道東 標茶", url: "https://x.com/tabi_soya/status/2132353340621439478" },
-      { acct: "@fm946", time: "12/14 14:50", text: "釧路市大町、幣舞橋近くのMOOさんに期間限定の「ハッシュドビーフ」が登場！", url: "https://x.com/fm946/status/2132352529640984911" },
-      { acct: "@fm946", time: "12/14 10:45", text: "FMくしろロビーでは釧路湿原国立公園パネル展を展示中です！ 釧路湿原の四季折々の風景や、野生動物たちの写真が並びます", url: "https://x.com/fm946/status/2132291338566774945" },
-      { acct: "@fm946", time: "12/14 10:32", text: "【まるごと釧路・お天気】 12/14(月)午前10時現在の釧路市内は晴れ。 気温は-4.2℃。 風は北西の風3m。", url: "https://x.com/fm946/status/2132287613151629360" }
+      { acct: "@JIROABCD", time: "12/17 06:54", text: "北海道釧路市のウェザーリポート", url: "https://x.com/JIROABCD/status/2133319937011900423" },
+      { acct: "@xD6X7I6cJG80854", time: "12/17 06:48", text: "今の気温…釧路,旭川が気温－11℃って見て仰天した。ちなみにフィンランドのロバニエミが－3℃って北極圏なのに割と寒くないの何で", url: "https://x.com/xD6X7I6cJG80854/status/2133318392178467038" },
+      { acct: "@fm946", time: "12/17 06:46", text: "午前6時の気温-11.2度 曇り空スタート 今日はこのあと雨が降り出し、深夜遅くには雪に変わる見込みです", url: "https://x.com/fm946/status/2133317890678108179" },
+      { acct: "@nanamama946", time: "12/17 06:43", text: "昼過ぎから雨だって 転ばないようペンギンさんになって 気をつけよう", url: "https://x.com/nanamama946/status/2133317188476137941" },
+      { acct: "@jjtem216", time: "12/17 06:41", text: "おはようございます 昨日は帯広の美容室まで出かけ、その後はあちこち立ち寄り買い物などしてきました。", url: "https://x.com/jjtem216/status/2133316501969175024" },
+      { acct: "@sato86673187", time: "12/17 06:40", text: "おはようございます(^^)只今の気温−2度 昨日の知床連山と今の知床連山です。では皆さん、良い一日を(^^)", url: "https://x.com/sato86673187/status/2133316350592626836" },
+      { acct: "@rausutown", time: "12/17 06:36", text: "サクラマスジギングシーズン開幕！ 12月10日から始まった、知床羅臼のサクラマスジギング", url: "https://x.com/rausutown/status/2133315461983183094" },
+      { acct: "@okhotsknokaze", time: "12/17 06:36", text: "おはようございます〜 いやー、昨日は天気良すぎてなまら冷えたねー久々に車輪凍結で手こずってましたわ", url: "https://x.com/okhotsknokaze/status/2133315313714499615" },
+      { acct: "@JAL_flight_info", time: "12/17 06:30", text: "【国内線】おはようございます。 本日17日、根室中標津・釧路・札幌丘珠空港は雪", url: "https://x.com/JAL_flight_info/status/2133313956286734816" },
+      { acct: "@seiranntesigoto", time: "12/17 06:27", text: "今日は雨or雪が降るらしい。 おはようございます", url: "https://x.com/seiranntesigoto/status/2133313037914501489" },
+      { acct: "@Tokachisyokukan", time: "12/16 17:01", text: "第26回十勝海の幸うまいもん祭り 広尾・大樹・大津の３漁協が集結！浜ゆで毛がにや鮭飯ずし、煮たこなど、十勝の新鮮な海の幸が大集合！", url: "https://x.com/Tokachisyokukan/status/2133110129394630895" },
+      { acct: "@tabi_every_day", time: "12/16 17:00", text: "今年も行ってきました 帯広駅前のイルミネーション", url: "https://x.com/tabi_every_day/status/2133109953778848231" },
+      { acct: "@Taiyo_toyama", time: "12/16 17:00", text: "十勝の浦幌町に本社を置くURALAAが12/15、「没入型ライブ観戦」の2026年の動きをまとめて発表しました。", url: "https://x.com/Taiyo_toyama/status/2133109884304363766" },
+      { acct: "@meiji_tokachi", time: "12/16 17:00", text: "スマ子から“人事異動”のお知らせ わたしスマ子とベール部長、モッツは今年いっぱいで明治北海道十勝を卒業します。", url: "https://x.com/meiji_tokachi/status/2133109884271182281" },
+      { acct: "@shiretokonemuro", time: "12/16 17:00", text: "根室地域の空の玄関口である「根室中標津空港」は、日本初の木造のターミナルビルということで、木がふんだんに使われていて", url: "https://x.com/shiretokonemuro/status/2133109875542536318" },
+      { acct: "@trafficlip", time: "12/16 16:55", text: "斜里町内で衝突事故 一部通行止め 北海道開発局などによると、斜里町の国道244号で衝突事故が発生し", url: "https://x.com/trafficlip/status/2133108665955807253" },
+      { acct: "@BKai75100179", time: "12/16 16:49", text: "人様のワンニャンや自然写真に癒されたり、知床連山その先端まで見えた日はご褒美と思ったり", url: "https://x.com/BKai75100179/status/2133107314723062130" },
+      { acct: "@sakamototransl", time: "12/16 16:47", text: "今日の根室の日の入りが1年で一番早いそうでした ほぼジムでだけテレビ見てる。商店街ではもう迎春準備が始まりました。", url: "https://x.com/sakamototransl/status/2133106714434302464" },
+      { acct: "@29namaste", time: "12/16 16:40", text: "網走監獄行ってきた寒い", url: "https://x.com/29namaste/status/2133104862674215286" },
+      { acct: "@RikenTenmon", time: "12/16 16:39", text: "NGC 2264 captured by SeestarS50pro while watching クリスマスツリー @ 釧路湿原", url: "https://x.com/RikenTenmon/status/2133104674329034753" }
     ];
     </script>
     <!-- ================================================================
@@ -3885,40 +3899,40 @@
     <script>
     var KITA_KEYWORD_TWEETS = {
       akandake: [
-      { acct: "@kumakuma_2014", time: "12/14 19:18", text: "夕暮れの阿寒湖と雄阿寒岳。 阿寒湖は凍り始め、湖面が白く染まり始めていました。", url: "https://x.com/kumakuma_2014/status/2132420009337294996" },
-      { acct: "@KY0522_", time: "12/14 18:46", text: "昨日、阿寒湖の遊覧船乗り場近くから見た雄阿寒岳と雌阿寒岳（右側）です。 阿寒湖はすでに全面結氷していて、真っ白な氷に覆われていました。", url: "https://x.com/KY0522_/status/2132414304609419430" },
-      { acct: "@take2herokey", time: "12/14 15:56", text: "ちなみに、いつも白い噴煙をあげるのは、『雌阿寒岳』のほう キレイな円錐形を描く『阿寒富士』を従えた活火山が雌阿寒岳になる", url: "https://x.com/take2herokey/status/2132368992673448264" },
-      { acct: "@take2herokey", time: "12/14 15:19", text: "休火山「雄阿寒岳」から噴煙が上がっている 今日昼頃、何気に雄阿寒岳を眺めていたら、山から、噴煙が盛んに上がっているではないか", url: "https://x.com/take2herokey/status/2132359760162996267" },
-      { acct: "@akan_masakun", time: "12/14 12:00", text: "阿寒湖は、もとはもっと大きな1つの湖でした。阿寒湖、パンケトー、ペンケトーは、昔は「古阿寒湖」という1つの湖。1万〜6千年前の雄阿寒岳の噴火", url: "https://x.com/akan_masakun/status/2132309604264542557" },
-      { acct: "@Kenji_Sawada_", time: "12/14 10:29", text: "雄阿寒、雌阿寒、バッチリ", url: "https://x.com/Kenji_Sawada_/status/2132286726291046889" },
-      { acct: "@himetal_god", time: "12/13 23:42", text: "今日は370km走って15時レンタカー返却予定だったのでひたすら爆走 硫黄山、雄阿寒岳、足寄の道の駅、日勝峠", url: "https://x.com/himetal_god/status/2132124042459296121" },
-      { acct: "@akan_masakun", time: "12/13 18:00", text: "阿寒湖温泉は、冬が本番。凍った湖の上で、バナナボートやワカサギ釣りができる。見上げれば、抜けるような青空と雄阿寒岳", url: "https://x.com/akan_masakun/status/2132037829068992515" },
-      { acct: "@ultimate_key", time: "12/13 10:15", text: "雄阿寒岳と雌阿寒岳", url: "https://x.com/ultimate_key/status/2131920883975618972" },
-      { acct: "@onigiri_kun", time: "12/12 21:13", text: "2026.12.12 雌阿寒岳", url: "https://x.com/onigiri_kun/status/2131723994349043893" }
+      { acct: "@KY0223528477070", time: "12/16 20:09", text: "雌阿寒岳で見た光の柱 下山中 太陽の下側に光が伸びていた 光は遠くに見えていて 撮影を始めると 手前で舞っている氷もキラキラ見えてきた", url: "https://x.com/KY0223528477070/status/2133157463553921065" },
+      { acct: "@KznNews", time: "12/16 20:00", text: "12/16【雌阿寒岳】NHK　雌阿寒岳 噴火警戒レベル2への引き上げから1年", url: "https://x.com/KznNews/status/2133155249707970575" },
+      { acct: "@pioneer_x", time: "12/16 18:50", text: "窓から見えた雌阿寒岳 どうしても入り組んだ電線が入っちゃうんだけどコレでバッチリ", url: "https://x.com/pioneer_x/status/2133137619060199872" },
+      { acct: "@TaTohru", time: "12/16 13:31", text: "13:11, Wed. December 16, 2026(JST) Mount. Meakandake(雌阿寒岳) in Kushiro(釧路)", url: "https://x.com/TaTohru/status/2133057321341419693" },
+      { acct: "@TAKAICHI61", time: "12/16 11:24", text: "AIR DO B737-700 JA14AN 冬の空と澄み切った空気、雌阿寒岳バックの一枚。やっぱり僕は冬の方が好きですね", url: "https://x.com/TAKAICHI61/status/2133025543914508470" },
+      { acct: "@WAKEARIMELTDOWN", time: "12/16 06:29", text: "ここ最近の朝、天気良いのと空気澄み渡りすぎて雌阿寒岳見えるのでおすすめ", url: "https://x.com/WAKEARIMELTDOWN/status/2132951172122288408" },
+      { acct: "@Akan_Nature", time: "12/16 00:02", text: "耳が千切れそうなくらい寒いけど、それでもずっと眺めていたい綺麗な夜でした 流れ星も３回見れました", url: "https://x.com/Akan_Nature/status/2132853797299056926" },
+      { acct: "@Onion_OrionP3C", time: "12/15 19:09", text: "久しぶりに釧路にやってきた6775 雌阿寒岳も綺麗に見え最高のコンディションで撮影することが出来ました！", url: "https://x.com/Onion_OrionP3C/status/2132780027272126485" },
+      { acct: "@E954_80", time: "12/15 18:26", text: "in　阿寒湖 そのレールは水中へ続き、遠くピンネシリ(雄阿寒岳)へ導く… 船用のレールです(爆)", url: "https://x.com/E954_80/status/2132769224351429003" },
+      { acct: "@pioneer_x", time: "12/15 16:45", text: "北海道の阿寒岳が噴火している映像が話題、噴煙が上がっています。 噴火？それともただの雲？", url: "https://x.com/pioneer_x/status/2132744085622485241" }
       ],
       akan: [
-      { acct: "@kushiro_subaru", time: "12/14 14:24", text: "オンネトーの秘湯中の秘湯「野中温泉」 私もＵターン後に一度だけ行ったまま火事により焼失。なんと復活に向けて動き出しているとの事です。", url: "https://x.com/kushiro_subaru/status/2132346081283641494" },
-      { acct: "@akan_masakun", time: "12/14 12:00", text: "阿寒湖は、もとはもっと大きな1つの湖でした。阿寒湖、パンケトー、ペンケトーは、昔は「古阿寒湖」という1つの湖。1万〜6千年前の雄阿寒岳の噴火", url: "https://x.com/akan_masakun/status/2132309604264542557" },
-      { acct: "@Akan_Ski_Utara", time: "12/14 10:46", text: "−12℃まで冷え込んだ今朝は、幻想的な景色を観られました！", url: "https://x.com/Akan_Ski_Utara/status/2132290983840870633" },
-      { acct: "@k0sukematsu0ka", time: "12/14 10:43", text: "間伐材アート展も残り３日 素晴らしい作品の数々を是非ご覧ください", url: "https://x.com/k0sukematsu0ka/status/2132290412652212501" },
-      { acct: "@kimononokiBetty", time: "12/14 09:16", text: "今朝は15㎝超えの霜柱がたくさんできてた 6時の時点で−12℃", url: "https://x.com/kimononokiBetty/status/2132268459245617321" },
-      { acct: "@akan_masakun", time: "12/14 07:00", text: "いまは阿寒で、目が覚めて最初に聞こえるのはタンチョウの鳴き声。牧草地を眺めながら、ツンと鼻を抜ける朝の空気が気持ちいい", url: "https://x.com/akan_masakun/status/2132234105257431383" },
-      { acct: "@Kenji_Sawada_", time: "12/14 06:44", text: "今日も雪降り ツルツル気をつけてね （ワイは阿寒湖から十勝川へ）", url: "https://x.com/Kenji_Sawada_/status/2132230235466940644" },
-      { acct: "@takumicoins20", time: "12/13 22:54", text: "最後はオンネトーへ アイスバブルが見れたり景色が最高だった 是非行ってみてほしい", url: "https://x.com/takumicoins20/status/2132112031516090663" },
-      { acct: "@Kenji_Sawada_", time: "12/13 18:28", text: "阿寒湖観光協会の方が作ってくれた 渾身の「マリモヒート」いぐ マリモゼリー入り", url: "https://x.com/Kenji_Sawada_/status/2132045097315484040" },
-      { acct: "@akan_masakun", time: "12/13 18:00", text: "阿寒湖温泉は、冬が本番。凍った湖の上で、バナナボートやワカサギ釣りができる。見上げれば、抜けるような青空と雄阿寒岳", url: "https://x.com/akan_masakun/status/2132037829068992515" }
+      { acct: "@Popshiretoko360", time: "12/16 22:34", text: "今、阿寒湖。ただいまの気温マイナス12.3℃。なかなかの寒さだけどまだまだ冬はこれからだ。", url: "https://x.com/Popshiretoko360/status/2133194098383495450" },
+      { acct: "@KY0223528477070", time: "12/16 20:09", text: "雌阿寒岳で見た光の柱 下山中 太陽の下側に光が伸びていた 光は遠くに見えていて 撮影を始めると 手前で舞っている氷もキラキラ見えてきた", url: "https://x.com/KY0223528477070/status/2133157463553921065" },
+      { acct: "@jugkuro", time: "12/16 19:09", text: "冬の阿寒湖に到着。外めちゃ寒っ。", url: "https://x.com/jugkuro/status/2133142343805280543" },
+      { acct: "@Akan_Nature", time: "12/16 19:00", text: "夜は殆どお店が開いてない阿寒湖温泉街ですが何も無い湖畔から見るととっても輝いてますよ", url: "https://x.com/Akan_Nature/status/2133140302433255919" },
+      { acct: "@minoruokada71", time: "12/16 13:44", text: "最終日 駆け込み来場大歓迎！ 阿寒湖で生まれた数々の作品を是非観に来てください。 本日17時までやってます！", url: "https://x.com/minoruokada71/status/2133060732724080870" },
+      { acct: "@fm946", time: "12/16 13:40", text: "令和8年12月16日（水）16時から17時まで機材メンテナンスを行います。対象は、釧路、阿寒、阿寒湖温泉、音別の全エリアです。", url: "https://x.com/fm946/status/2133059707913089518" },
+      { acct: "@kotori_knitting", time: "12/16 10:51", text: "阿寒湖にあるポンション人形館のおねだりきつねです 一つ一つ職人さんが彫ってるよ！", url: "https://x.com/kotori_knitting/status/2133017178912039423" },
+      { acct: "@IWAWO13", time: "12/16 09:12", text: "現在の気温氷点下12℃ 樹氷が綺麗です。", url: "https://x.com/IWAWO13/status/2132992299374436755" },
+      { acct: "@kimononokiBetty", time: "12/16 08:49", text: "ゴミ出さなきゃ〜と玄関開けたら絶景でした。 −13℃", url: "https://x.com/kimononokiBetty/status/2132986509481672747" },
+      { acct: "@Akan_Nature", time: "12/16 00:02", text: "耳が千切れそうなくらい寒いけど、それでもずっと眺めていたい綺麗な夜でした 流れ星も３回見れました", url: "https://x.com/Akan_Nature/status/2132853797299056926" }
       ],
       kushiro: [
-      { acct: "@nanamama_taruto", time: "12/15 06:53", text: "あっという間に12月もあと半分 恐ろしや", url: "https://x.com/nanamama_taruto/status/2132594986634711042" },
-      { acct: "@fm946", time: "12/15 06:40", text: "12月15日(火) 《モーニングウェーブ》 7：30〜11：00 おはようございます！ ムラタヨウヘイです 午前6時釧路市", url: "https://x.com/fm946/status/2132591699469930621" },
-      { acct: "@d8701300", time: "12/15 06:23", text: "おはようございます 釧路6:00と6:20の東の空。気温-7.7℃。寒い", url: "https://x.com/d8701300/status/2132597370912620908" },
-      { acct: "@shigesan1975jp", time: "12/15 05:23", text: "おはようございます 今朝の天気は、晴れ 最高気温-2℃ 最低気温は-8℃の予想、現在-8℃ 星空が広がる朝", url: "https://x.com/shigesan1975jp/status/2132572287169491211" },
-      { acct: "@mypl946", time: "12/14 20:37", text: "明日の体感気温予報（釧路）12月15日（火） 体感気温は… 日中 -14〜-8℃ ／ 朝晩 -16〜-8℃", url: "https://x.com/mypl946/status/2132439954638381217" },
-      { acct: "@shigesan1975jp", time: "12/14 16:37", text: "今日も、お疲れ様でした 現在-2℃。今夜は-8℃迄、下がる予報 日中は晴れたものの、昼過ぎから雲が多め 但し、厳しい寒さの一日", url: "https://x.com/shigesan1975jp/status/2132379442148417925" },
-      { acct: "@Toru_Imai_419", time: "12/14 16:11", text: "2026/12/14 釧路市 今日も綺麗に沈んでゆきました 今日は朝から嫌なことあり… 体激痛の一日でした…", url: "https://x.com/Toru_Imai_419/status/2132372877987193319" },
-      { acct: "@DEB00116406", time: "12/14 16:07", text: "12/14釧路市動物園の閉園時のレット・イット・ビーです。 またまたフル録音してた不審者は自分です この曲を聞くと「ココア大丈夫かなあ」", url: "https://x.com/DEB00116406/status/2132371870767091974" },
-      { acct: "@nhk_hokkaido", time: "12/14 16:04", text: "道東でも役場窓口の受付時間短縮の動き 釧路市などすでに導入", url: "https://x.com/nhk_hokkaido/status/2132371061064994837" },
-      { acct: "@shigesan1975jp", time: "12/14 15:53", text: "本日夕刻、釧路市 千代ノ浦マリンパーク からQRV SG-M507、FT-4900Hの50/35w 144/430Mhzで、CQingすると", url: "https://x.com/shigesan1975jp/status/2132368380070117788" }
+      { acct: "@kazeari946", time: "12/17 07:00", text: "12月17日（木）アリーナ予定 一般利用：卓球・バドミントン・バスケットボール こどもアリーナ 9:00〜15:00（未就学児・無料・受付必要）", url: "https://x.com/kazeari946/status/2133321284604100938" },
+      { acct: "@fm946", time: "12/17 06:46", text: "午前6時の気温-11.2度 曇り空スタート 今日はこのあと雨が降り出し、深夜遅くには雪に変わる見込みです", url: "https://x.com/fm946/status/2133317890678108179" },
+      { acct: "@seiranntesigoto", time: "12/17 06:27", text: "今日は雨or雪が降るらしい。 おはようございます", url: "https://x.com/seiranntesigoto/status/2133313037914501489" },
+      { acct: "@Tg9EQOXChjHjRJ9", time: "12/17 06:23", text: "おはようございます、なの〜 木曜日なの〜。 落ち葉のクッションの上で毛づくろいするシンゲン君と〜、", url: "https://x.com/Tg9EQOXChjHjRJ9/status/2133311991825760682" },
+      { acct: "@Toru_Imai_419", time: "12/17 06:18", text: "2026-12-17 釧路市 改めまして、おはようございます 赤やけの釧路市の朝です 今日も一日頑張ります", url: "https://x.com/Toru_Imai_419/status/2133310726597214600" },
+      { acct: "@d8701300", time: "12/17 06:13", text: "おはようございます 釧路5:40。気温-11.3℃。 明けの明星が大きく輝いています 今日は曇り→雪→雨と変わる予報。", url: "https://x.com/d8701300/status/2133309604226625986" },
+      { acct: "@kushirozoo", time: "12/16 16:42", text: "1月 北海道ゾーンガイド 学芸員が案内します 1月12日（火）・18日（月）・25日（月） 全日 13：15～ 約１時間", url: "https://x.com/kushirozoo/status/2133105504696332474" },
+      { acct: "@RikenTenmon", time: "12/16 16:39", text: "NGC 2264 captured by SeestarS50pro while watching クリスマスツリー @ 釧路湿原", url: "https://x.com/RikenTenmon/status/2133104674329034753" },
+      { acct: "@mypl946", time: "12/16 16:01", text: "今日の当番医（12月16日（水）） 今夜の外科当番（18:00〜翌9:00） 釧路赤十字病院", url: "https://x.com/mypl946/status/2133095092030472381" },
+      { acct: "@nononousagi_", time: "12/16 14:00", text: "ネコ、北海道・鶴居村に行く。 雪原にタンチョウが舞い降りました。静かで、きれいでした！", url: "https://x.com/nononousagi_/status/2133064714024604111" }
       ]
     };
     </script>
@@ -4312,6 +4326,94 @@
             else hideMorePop();
           });
         });
+
+        // --- アイコンをなぞる／触れる／ホバーしたときの小さな弾み ---
+        // 見た目だけの演出で、タップ・スワイプの判定には一切触れない。
+        // preventDefaultしないので、ネイティブの横スクロール（ページ切替）はそのまま動く。
+        // 指・マウスの真下にある項目にだけ .is-traced を付け、離れたら外して元に戻す
+        var navBox = viewport.closest ? viewport.closest('.bnav-box') : null;
+        var traceTarget = navBox || viewport;
+        var tracedItem = null;
+        var tracePoint = null; // 指／マウスがナビ上にある間だけ、その座標を保持する
+        var traceRaf = 0;
+
+        function setTraced(item) {
+          if (tracedItem === item) return;
+          if (tracedItem) tracedItem.classList.remove('is-traced');
+          tracedItem = item;
+          if (tracedItem) tracedItem.classList.add('is-traced');
+        }
+        function updateTraced() {
+          traceRaf = 0;
+          if (!tracePoint) { setTraced(null); return; }
+          var found = null;
+          for (var i = 0; i < items.length; i++) {
+            var r = items[i].getBoundingClientRect();
+            if (tracePoint.x >= r.left && tracePoint.x <= r.right &&
+                tracePoint.y >= r.top && tracePoint.y <= r.bottom) {
+              found = items[i];
+              break;
+            }
+          }
+          setTraced(found);
+        }
+        function queueTraced(x, y, immediate) {
+          tracePoint = { x: x, y: y };
+          if (immediate) { updateTraced(); return; }
+          if (!traceRaf) traceRaf = requestAnimationFrame(updateTraced);
+        }
+        function clearTraced() {
+          tracePoint = null;
+          if (traceRaf) { cancelAnimationFrame(traceRaf); traceRaf = 0; }
+          setTraced(null);
+        }
+
+        traceTarget.addEventListener('pointerdown', function (e) {
+          queueTraced(e.clientX, e.clientY, true);
+        });
+        traceTarget.addEventListener('pointermove', function (e) {
+          // マウスはホバーでもドラッグ中でも、タッチ／ペンは触れている間だけ発火する
+          queueTraced(e.clientX, e.clientY, false);
+        });
+        traceTarget.addEventListener('pointerup', function (e) {
+          // マウス／ペンは離してもホバーが続くのでそのまま、指は離れたら元に戻す
+          if (e.pointerType === 'mouse' || e.pointerType === 'pen') {
+            queueTraced(e.clientX, e.clientY, false);
+          } else {
+            clearTraced();
+          }
+        });
+        traceTarget.addEventListener('pointercancel', function (e) {
+          // スワイプでブラウザがスクロールを引き取るとタッチの pointercancel が来るが、
+          // 指自体はまだ触れているので、消すのは touchend／touchcancel 側に任せる
+          if (e.pointerType === 'mouse' || e.pointerType === 'pen') clearTraced();
+        });
+        traceTarget.addEventListener('pointerleave', function (e) {
+          if (e.pointerType === 'mouse' || e.pointerType === 'pen') clearTraced();
+        });
+        // スワイプ中は pointermove が止まることがあるため、タッチの移動でも追いかける。
+        // passiveなのでスクロールは妨げず、指の下をアイコンが通り過ぎるたびに弾む
+        traceTarget.addEventListener('touchstart', function (e) {
+          var t = e.touches[0];
+          if (t) queueTraced(t.clientX, t.clientY, true);
+        }, { passive: true });
+        traceTarget.addEventListener('touchmove', function (e) {
+          var t = e.touches[0];
+          if (t) queueTraced(t.clientX, t.clientY, false);
+        }, { passive: true });
+        function endTouch(e) {
+          if (e.touches && e.touches.length > 0) {
+            queueTraced(e.touches[0].clientX, e.touches[0].clientY, false);
+          } else {
+            clearTraced();
+          }
+        }
+        traceTarget.addEventListener('touchend', endTouch, { passive: true });
+        traceTarget.addEventListener('touchcancel', endTouch, { passive: true });
+        // 指／マウスが止まったままナビがスライドした場合も、真下のアイコンに合わせ直す
+        viewport.addEventListener('scroll', function () {
+          if (tracePoint && !traceRaf) traceRaf = requestAnimationFrame(updateTraced);
+        }, { passive: true });
 
         // マウスドラッグでもスワイプできるように（タッチはネイティブスクロールが担当）
         var dragX = null, dragScroll = 0, dragged = false;
